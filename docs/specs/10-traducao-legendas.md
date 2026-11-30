@@ -1,7 +1,7 @@
 # Spec: Tradução Local de Legendas com LLM
 
 > **ID:** SPEC-10
-> **Status:** Implementado
+> **Status:** Rascunho aprovado para planejamento
 > **Prioridade:** Média
 > **Impacto:** 🔥🔥
 > **Esforço:** Médio-Alto
