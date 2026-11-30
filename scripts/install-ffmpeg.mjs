@@ -13,7 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { getMacFfmpegUrl } from './ffmpeg-downloads.mjs';
+import { getMacFfmpegUrl, getWindowsFfmpegSources } from './ffmpeg-downloads.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
@@ -25,18 +25,7 @@ const INSTALLED_VERSION = path.join(VENDOR_DIR, '.version');
 
 const FFmpeg_URLS =
   process.platform === 'win32'
-    ? [
-      {
-        label: 'BtbN GitHub Releases',
-        url: 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl-shared.zip',
-        archiveType: 'zip',
-      },
-      {
-        label: 'gyan.dev',
-        url: 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.7z',
-        archiveType: '7z',
-      },
-    ]
+    ? getWindowsFfmpegSources()
     : [];
 const SEVEN_ZIP_URL =
   process.platform === 'win32'
