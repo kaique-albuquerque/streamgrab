@@ -5,8 +5,11 @@
 import path from 'node:path';
 import { extForUri } from '../../curl/index.js';
 
-export async function fetchBinary(url, headers, signal) {
-  const res = await fetch(url, { headers, redirect: 'follow', signal });
+export async function fetchBinary(url, headers, signal, range = null) {
+  const finalHeaders = range
+    ? { ...headers, Range: `bytes=${range.offset}-${range.offset + range.length - 1}` }
+    : headers;
+  const res = await fetch(url, { headers: finalHeaders, redirect: 'follow', signal });
   if (!res.ok) {
     const err = new Error(`HTTP ${res.status}`);
     err.status = res.status;

@@ -6,4 +6,4 @@
 export { parseAttributes } from './hls/attributes.js';
 export { parsePlaylistText } from './hls/playlist.js';
 export { fetchPlaylistText, fetchPlaylist } from './hls/fetch.js';
-export { parseSegmentPlaylist } from './hls/segments.js';
+export { parseSegmentPlaylist, parseByteRange } from './hls/segments.js';

@@ -22,16 +22,18 @@ export function createCheckpointEmitter({ parsed, mediaBase, preferredVariantPat
     const cp = createSegmentCheckpoint({
       backend: 'hls-segments', manifestUrl: mediaBase, outputMode: 'single', taskState,
       segments: parsed.segments.map((segment, index) => {
-        const segmentId = createSegmentTaskId({
+        const base = createSegmentTaskId({
           stream: 'video', representationId, segmentIndex: index,
         });
+        const range = segment.range || null;
         return {
-          id: segmentId,
+          id: range ? `${base}@${range.offset}+${range.length}` : base,
           stream: 'video',
           representationId,
           index,
           url: new URL(segment.uri, mediaBase).toString(),
-          status: segmentStatuses.get(segmentId) || 'pending',
+          range,
+          status: segmentStatuses.get(range ? `${base}@${range.offset}+${range.length}` : base) || 'pending',
         };
       }),
       completedSegmentIds, diagnostics,

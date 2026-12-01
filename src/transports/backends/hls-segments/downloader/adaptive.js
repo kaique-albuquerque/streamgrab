@@ -31,16 +31,22 @@ export function createAdaptiveWindow({
       requests: state.window.requests,
       schedulerLimits: { downloadLimit: state.total, hostLimit: state.total, globalLimit: null },
     });
+    const decisionWithState = {
+      ...decision,
+      totalBytes: state.totalBytes,
+      done: state.done,
+      total: state.total,
+    };
     resetWindow(state.window);
     state.desired = controller.getConcurrency();
-    onAdaptiveDecision?.(decision);
+    onAdaptiveDecision?.(decisionWithState);
     onProgress?.({
       done: state.done,
       total: state.total,
       totalBytes: state.totalBytes,
       failed: state.failed,
       concurrency: state.desired,
-      adaptiveDecision: decision,
+      adaptiveDecision: decisionWithState,
     });
     spawnAvailableWorkers();
   };
