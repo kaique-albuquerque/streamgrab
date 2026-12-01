@@ -51,7 +51,7 @@ export async function prepareHlsSegmentDownloadToLocal({
     const mapFiles = await downloadMapFiles({ parsed, mediaBase, headers, signal, workDir });
 
     // 5. Build segment queue (restore from checkpoint)
-    const { queue, segMap, completedSegmentIds, segmentStatuses } = buildSegmentQueue({
+    const { queue, segMap, byPosition, completedSegmentIds, segmentStatuses } = buildSegmentQueue({
       parsed, mediaBase, workDir, preferredVariantPath, checkpoint,
     });
 
@@ -80,10 +80,21 @@ export async function prepareHlsSegmentDownloadToLocal({
         failed,
       };
     }
+    // Nada baixado nesta execução (fila vazia e checkpoint sem progresso) =
+    // não há playlist local para o FFmpeg consumir. Falha de verdade para o
+    // chamador cair no backend FFmpeg em vez de devolver um mp4 vazio.
+    if (!totalBytes) {
+      return {
+        ok: false,
+        code: 'SEGMENT_QUEUE_EMPTY',
+        error: 'Nenhum segmento baixado.',
+        fallback: 'ffmpeg',
+      };
+    }
 
     // 7. Write local playlist
     const localPlaylist = writeLocalPlaylist({
-      workDir, mediaText, segMap, keyFiles, mapFiles, mediaBase,
+      workDir, mediaText, segMap, byPosition, keyFiles, mapFiles, mediaBase,
     });
     const extraArgs = parsed.keys.length > 0 || parsed.maps.length > 0
       ? ['-allowed_extensions', 'ALL']

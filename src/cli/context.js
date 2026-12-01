@@ -20,6 +20,8 @@ export function createContext(io) {
     currentHttpAbort: null,
     interruptHandled: false,
     curlimpActive: false,
+    engineAbort: null,
+    projectRoot: '',
     io,
   };
 }
@@ -31,6 +33,11 @@ export function onInterrupt(ctx) {
   if (ctx.currentFfmpeg) {
     ctx.io.log('\n\nInterrompendo o download... (aguarde)');
     ctx.currentFfmpeg.stop();
+    return;
+  }
+  if (ctx.engineAbort) {
+    ctx.io.log('\n\nInterrompendo o download... (aguarde)');
+    ctx.engineAbort.abort();
     return;
   }
   if (ctx.turboAbort) {

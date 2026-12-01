@@ -26,7 +26,7 @@ export function createWorkers({
     for (let attempt = 1; attempt <= SEGMENT_ATTEMPTS && !ok; attempt++) {
       const startedAt = Date.now();
       try {
-        const r = await fetchBinary(item.url, headers, signal);
+        const r = await fetchBinary(item.url, headers, signal, item.range);
         fs.writeFileSync(item.local, r.data);
         state.totalBytes += r.data.length;
         state.segMap.set(item.url, item.local);

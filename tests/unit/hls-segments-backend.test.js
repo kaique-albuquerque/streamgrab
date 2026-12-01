@@ -28,19 +28,64 @@ function stopServer(server) {
   return new Promise((resolve) => server.close(resolve));
 }
 
-test('hls-segments backend: rejeita BYTERANGE com fallback seguro', () => {
-  const support = inspectHlsSegmentSupport([
-    '#EXTM3U',
-    '#EXT-X-TARGETDURATION:4',
-    '#EXT-X-BYTERANGE:100@0',
-    '#EXTINF:4,',
-    'seg.ts',
-    '#EXT-X-ENDLIST',
-    '',
-  ].join('\n'));
-  assert.equal(support.ok, false);
-  assert.equal(support.code, 'MANIFEST_UNSUPPORTED');
-  assert.equal(support.reasonCode, 'hls-byterange-unsupported');
+test('hls-segments backend: aceita BYTERANGE e baixa os ranges via Range request', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sg-hls-segments-range-'));
+  const payload = Buffer.from('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+  const ranges = [];
+  const server = http.createServer((req, res) => {
+    const pathname = new URL(req.url, 'http://x').pathname;
+    if (pathname === '/media.m3u8') {
+      const body = [
+        '#EXTM3U',
+        '#EXT-X-TARGETDURATION:4',
+        '#EXT-X-BYTERANGE:10@0',
+        '#EXTINF:4,',
+        'seg.m4s',
+        '#EXT-X-BYTERANGE:10',
+        '#EXTINF:4,',
+        'seg.m4s',
+        '#EXT-X-ENDLIST',
+        '',
+      ].join('\n');
+      res.writeHead(200, { 'Content-Type': 'application/vnd.apple.mpegurl', 'Content-Length': Buffer.byteLength(body) });
+      res.end(body);
+      return;
+    }
+    if (pathname === '/seg.m4s') {
+      const range = req.headers.range || '';
+      ranges.push(range);
+      const m = range.match(/bytes=(\d+)-(\d+)/);
+      const start = m ? Number(m[1]) : 0;
+      const end = m ? Number(m[2]) : payload.length - 1;
+      const slice = payload.subarray(start, end + 1);
+      res.writeHead(206, {
+        'Content-Length': slice.length,
+        'Content-Range': `bytes ${start}-${end}/${payload.length}`,
+      });
+      res.end(slice);
+      return;
+    }
+    res.writeHead(404);
+    res.end('not found');
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const port = server.address().port;
+    const result = await prepareHlsSegmentDownloadToLocal({
+      url: `http://127.0.0.1:${port}/media.m3u8`,
+      tmpDir,
+    });
+    assert.equal(result.ok, true);
+    assert.equal(result.diagnostics.segmentCount, 2);
+    assert.deepEqual(ranges.sort(), ['bytes=0-9', 'bytes=10-19']);
+    const seg0 = fs.readFileSync(path.join(tmpDir, 'seg_00000.m4s'), 'utf8');
+    const seg1 = fs.readFileSync(path.join(tmpDir, 'seg_00001.m4s'), 'utf8');
+    assert.equal(seg0, '0123456789');
+    assert.equal(seg1, 'ABCDEFGHIJ');
+  } finally {
+    await stopServer(server);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
 
 test('hls-segments backend: rejeita playlist live sem ENDLIST com fallback seguro', () => {

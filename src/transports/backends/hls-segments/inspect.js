@@ -25,9 +25,6 @@ export function inspectHlsSegmentSupport(text) {
   if (!String(text || '').includes('#EXTM3U')) {
     return createUnsupportedResult('not-hls', 'Manifesto nao parece ser HLS.');
   }
-  if (hasLine(text, /^#EXT-X-BYTERANGE:/m)) {
-    return createUnsupportedResult('hls-byterange-unsupported', 'EXT-X-BYTERANGE ainda nao e suportado pelo backend segmentado.');
-  }
   if (hasLine(text, /^#EXT-X-PLAYLIST-TYPE:\s*EVENT/im)) {
     return createUnsupportedResult('hls-live-unsupported', 'Playlist EVENT ainda nao e suportada pelo backend segmentado.');
   }

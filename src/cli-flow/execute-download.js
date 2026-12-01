@@ -6,6 +6,7 @@ import { MODE_LABELS } from '../cli/context.js';
 import { runDownloadFlow, runMuxedDownloadFlow, runMuxMultiDownloadFlow } from '../cli/download.js';
 import { runTurboDownloadFlow, runTurboMuxedDownloadFlow } from '../cli/turbo.js';
 import { runCurlDownloadFlow } from '../cli/curl-flow.js';
+import { runEngineDownloadFlow } from './engine-download.js';
 import { ADAPTER_BASED_SOURCES } from './analyze-source.js';
 
 /**
@@ -64,6 +65,17 @@ export async function dispatchDownload({
       });
     }
     return result;
+  }
+
+  // HLS: delega ao engine (DownloadEngine), que escolhe o backend segmentado
+  // (BYTERANGE/AES-128) e só cai no FFmpeg se preciso. O `runDownloadFlow`
+  // direto usaria ffmpeg com 1 conexão (~10x mais lento).
+  if (sourceType === 'hls' && !useCurlFlag) {
+    const engineResult = await runEngineDownloadFlow(ctx, {
+      url: targetUrl, output, headers,
+      turboEnabled, turboChunks,
+    });
+    if (engineResult) return engineResult;
   }
 
   if (useCurlFlag && sourceType === 'hls') {
