@@ -22,7 +22,7 @@ const SEGMENT_ATTEMPTS = 3;
  * @param {Function} [params.onProgress] — `({done, total, totalBytes, failed})`.
  */
 export async function downloadSegments(transport, {
-  mediaText, mediaBase, tmpDir, signal, shouldStop, onProgress,
+  mediaText, mediaBase, tmpDir, signal, shouldStop, onProgress, adaptive, onAdaptiveDecision,
 } = {}) {
   const parsed = parseSegmentPlaylist(mediaText);
   if (!parsed.segments.length) return { ok: false, error: 'sem segmentos' };
@@ -44,15 +44,18 @@ export async function downloadSegments(transport, {
   for (const m of parsed.maps) {
     const mapUrl = new URL(m.uri, mediaBase).toString();
     const local = path.join(tmpDir, `init_${mapFiles.size}.${extForUri(m.uri, 'mp4')}`);
-    const r = await transport.fetch(mapUrl, local, { signal });
+    const r = await transport.fetch(mapUrl, local, { signal, range: m.range || null });
     if (!r.ok) return { ok: false, error: 'init' };
     mapFiles.set(mapUrl, local);
   }
 
   const segMap = new Map();
-  const queue = parsed.segments.map((s) => ({ url: new URL(s.uri, mediaBase).toString(), uri: s.uri }));
+  const queue = parsed.segments.map((s, index) => {
+    const url = new URL(s.uri, mediaBase).toString();
+    const local = path.join(tmpDir, `seg_${String(index).padStart(5, '0')}.${extForUri(s.uri, fallbackExt)}`);
+    return { url, local, range: s.range || null };
+  });
   const total = queue.length;
-  let nextIdx = 0;
   let done = 0;
   let failed = 0;
   let totalBytes = 0;
@@ -61,16 +64,15 @@ export async function downloadSegments(transport, {
     while (queue.length) {
       if (stopped()) return;
       const seg = queue.shift();
-      const local = path.join(tmpDir, `seg_${String(nextIdx++).padStart(5, '0')}.${extForUri(seg.uri, fallbackExt)}`);
       let r = null;
       for (let attempt = 1; attempt <= SEGMENT_ATTEMPTS && !stopped(); attempt++) {
-        r = await transport.fetch(seg.url, local, { signal });
+        r = await transport.fetch(seg.url, seg.local, { signal, range: seg.range });
         if (r.ok) break;
       }
       if (stopped()) return;
       if (r && r.ok) {
-        segMap.set(seg.url, local);
-        try { totalBytes += fs.statSync(local).size; } catch { /* ignora */ }
+        segMap.set(seg.url, seg.local);
+        try { totalBytes += fs.statSync(seg.local).size; } catch { /* ignora */ }
       } else {
         failed++;
       }
@@ -79,7 +81,8 @@ export async function downloadSegments(transport, {
     }
   };
 
-  await Promise.all(Array.from({ length: Math.min(SEGMENT_WORKERS, total) }, worker));
+  const workerCount = Math.max(1, Math.min(adaptive?.max ?? SEGMENT_WORKERS, total));
+  await Promise.all(Array.from({ length: workerCount }, worker));
 
   if (stopped()) return { ok: false, error: 'interrupted' };
   if (failed > 0) return { ok: false, error: 'segmentos' };

@@ -15,14 +15,27 @@ export async function runHlsSegmentedDownload(
   {
     prepareHlsSegments = prepareHlsSegmentDownloadToLocal,
     ffmpegStartDownload = startDownload,
-    checkpoint = null, tmpDir = null, onCheckpoint, adaptive = null,
+    checkpoint = null, tmpDir = null, onCheckpoint, adaptive = null, onLog,
   } = {}
 ) {
   const segmentStartedAtMs = Date.now();
+  let lastBytes = 0;
+  let lastTs = segmentStartedAtMs;
   const prepared = await prepareHlsSegments({
     url, headers, signal, tmpDir: tmpDir || undefined,
     checkpoint, preferredVariantPath, adaptive, onCheckpoint,
     onProgress: (p) => onProgress?.(segmentProgressToEngine(p, segmentStartedAtMs)),
+    onAdaptiveDecision: (decision) => {
+      const now = Date.now();
+      const dt = (now - lastTs) / 1000;
+      const db = decision.totalBytes ? decision.totalBytes - lastBytes : 0;
+      lastBytes = decision.totalBytes || lastBytes;
+      lastTs = now;
+      const mbps = dt > 0 ? (db / 1048576 / dt).toFixed(2) : '0.00';
+      if (Number(mbps) !== 0) {
+        onLog?.(`[hls-segments] concurrency=${decision.concurrency} speed=${mbps} MB/s bytes=${decision.totalBytes ? Math.round(decision.totalBytes / 1048576) : 0}MB`);
+      }
+    },
   });
   if (!prepared?.ok) {
     if (prepared.code === 'MANIFEST_UNSUPPORTED') return null;
@@ -32,6 +45,13 @@ export async function runHlsSegmentedDownload(
       error: prepared.error || 'Falha no backend segmentado HLS.',
       status: prepared.status || 0,
     };
+  }
+
+  // Zero bytes baixados = nada para o FFmpeg muxar (geraria um mp4 de 262 bytes
+  // sem streams). Cai no backend FFmpeg, que baixa a URL inteira.
+  if (prepared.totalBytes === 0) {
+    onLog?.('[hls-segments] nenhum byte baixado; caindo para o backend FFmpeg');
+    return null;
   }
 
   onProgress?.({ stage: 'merging', percent: 90, message: 'Juntando segmentos HLS com FFmpeg' });

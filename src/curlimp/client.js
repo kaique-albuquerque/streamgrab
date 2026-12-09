@@ -34,7 +34,7 @@ export function createCurlClient({ cmd, headers = {}, profile, registerActive } 
   // global (`active`) quando nao — preserva comportamento legado.
   const target = registerActive || active;
 
-  function run(url, outPath, timeoutMs) {
+  function run(url, outPath, timeoutMs, extraArgs = []) {
     return new Promise((resolve) => {
       const args = [
         ...impersonateArgs,
@@ -43,6 +43,7 @@ export function createCurlClient({ cmd, headers = {}, profile, registerActive } 
         '-L',
         '--connect-timeout', '15',
         '--max-time', String(Math.max(15, Math.ceil(timeoutMs / 1000))),
+        ...extraArgs,
         '-w', '%{http_code}\n%{url_effective}',
         '-o', outPath,
         ...headerArgs,
@@ -81,8 +82,11 @@ export function createCurlClient({ cmd, headers = {}, profile, registerActive } 
 
   return {
     cmd,
-    fetch(url, outPath, { timeoutMs = 90000 } = {}) {
-      return run(url, outPath, timeoutMs);
+    fetch(url, outPath, { timeoutMs = 90000, range = null } = {}) {
+      const extraArgs = range
+        ? ['-r', `${range.offset}-${range.offset + range.length - 1}`]
+        : [];
+      return run(url, outPath, timeoutMs, extraArgs);
     },
     async getText(url, { timeoutMs = 90000 } = {}) {
       const tmp = path.join(os.tmpdir(), `vd-txt-${Date.now()}-${Math.random().toString(36).slice(2)}`);

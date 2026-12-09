@@ -18,18 +18,27 @@ export function extForUri(uri, fallback) {
 
 /**
  * Reescreve a playlist media trocando URLs remotas por arquivos locais.
+ *
+ * `stripByteRange` remove as linhas `#EXT-X-BYTERANGE`: cada segmento já foi
+ * baixado como um arquivo contendo exatamente aquele range, então manter o tag
+ * faz o demuxer ler `length` bytes a partir de `offset` dentro de um arquivo
+ * que já é só o range (resultado: arquivo final vazio/sem streams).
+ *
  * @param {string} text
  * @param {Map<string,string>} segMap — url resolvida -> arquivo local.
  * @param {Map<string,string>} keyFiles — url da chave -> arquivo local.
  * @param {Map<string,string>} mapFiles — url do init -> arquivo local.
  * @param {string} baseUrl
+ * @param {{stripByteRange?:boolean}} [opts]
  */
-export function rewritePlaylist(text, segMap, keyFiles, mapFiles, baseUrl) {
+export function rewritePlaylist(text, segMap, keyFiles, mapFiles, baseUrl, opts = {}) {
+  const stripByteRange = opts.stripByteRange !== false;
   return text
     .split(/\r?\n/)
     .map((rawLine) => {
       const line = rawLine.trim();
       if (!line) return '';
+      if (stripByteRange && line.startsWith('#EXT-X-BYTERANGE:')) return '';
       if (!line.startsWith('#')) {
         const resolved = new URL(line, baseUrl).toString();
         const local = segMap.get(resolved);

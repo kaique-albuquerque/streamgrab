@@ -61,14 +61,14 @@ export class CurlImpersonateTransport {
    * Baixa `url` para `output`. Cancela (mata o processo) no abort do signal.
    * @returns {Promise<{ok: boolean, code: number, httpCode: string, finalUrl: string, stderr: string}>}
    */
-  async fetch(url, output, { signal, timeoutMs = 90000 } = {}) {
+  async fetch(url, output, { signal, timeoutMs = 90000, range = null } = {}) {
     const stop = () => this.kill();
     if (signal) {
       if (signal.aborted) return { ok: false, code: -1, httpCode: '', finalUrl: '', stderr: 'cancelado' };
       signal.addEventListener('abort', stop, { once: true });
     }
     try {
-      const result = await this._client.fetch(url, output, { timeoutMs });
+      const result = await this._client.fetch(url, output, { timeoutMs, range });
       if (signal?.aborted) return { ok: false, code: -1, httpCode: '', finalUrl: '', stderr: 'cancelado' };
       return result;
     } finally {

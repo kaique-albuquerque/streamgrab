@@ -10,7 +10,7 @@ import { checkFfmpeg } from '../ffmpeg.js';
 import { normalizeUrl, sanitizeFilename, ensureMp4, getDefaultDownloadsDir } from '../utils.js';
 import { createAnswerSource, createContext, onInterrupt } from '../cli/context.js';
 import { printHeader, printUsage, printFfmpegHelp, resolveExistingFile } from '../cli/ui.js';
-import { applyProviderHeaders } from '../cli/config.js';
+import { applyProviderHeaders, mergeConfigWithSettings } from '../cli/config.js';
 
 import { parseCliFlags } from './parse-flags.js';
 import { analyzeAndChooseSource } from './analyze-source.js';
@@ -38,9 +38,17 @@ export async function runCliSession({
   };
   const answerFn = ask || createAnswerSource(answers);
   const ctx = createContext(safeIo);
+  ctx.projectRoot = projectRoot;
   registerCancel?.(() => onInterrupt(ctx));
 
-  const core = createStreamGrabCore();
+  // Settings persistidos (streamgrab.settings.json) precisam chegar ao engine:
+  // sem elas o DownloadEngine não vê `features.hlsSegments` e o backend
+  // segmentado nunca é escolhido (cai no FFmpeg de 1 conexão).
+  const mergedConfig = mergeConfigWithSettings({
+    projectRoot,
+    io: { log: (...parts) => safeIo.log(...parts) },
+  });
+  const core = createStreamGrabCore({ settings: mergedConfig.settings });
 
   if (argv.includes('--help') || argv.includes('-h')) {
     printUsage(safeIo);
