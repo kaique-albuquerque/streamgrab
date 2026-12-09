@@ -19,7 +19,7 @@ test('adaptive-controller: defaults e clamp de min/max/initial', () => {
   assert.equal(t.getConcurrency(), ADAPTIVE_CONTROLLER_DEFAULTS.initial);
   const cfg = t.config();
   assert.equal(cfg.min, 2);
-  assert.equal(cfg.max, 12);
+  assert.equal(cfg.max, 100);
 
   const t2 = createAdaptiveController({ min: 4, max: 8, initial: 1 });
   assert.equal(t2.getConcurrency(), 4);
@@ -28,7 +28,7 @@ test('adaptive-controller: defaults e clamp de min/max/initial', () => {
 });
 
 test('adaptive-controller: sobe na rampa inicial e reduz em throttling', () => {
-  const t = createAdaptiveController({ windowMs: 1000 });
+  const t = createAdaptiveController({ windowMs: 1000, max: 12 });
   t.sample(win(4 * 1024 * 1024, 2));
   t.sample(win(8 * 1024 * 1024, 2));
   t.sample(win(16 * 1024 * 1024, 4));

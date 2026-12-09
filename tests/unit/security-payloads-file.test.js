@@ -11,12 +11,12 @@ test('probe rejeita URL nao-http', () => {
   assert.equal(validateFileProbePayload({ url: 'file:///etc/passwd' }), null);
 });
 
-test('start clampa concurrency em 1..32 e aceita blockCount 0', () => {
+test('start clampa concurrency em 1..100 e aceita blockCount 0', () => {
   const out = validateFileStartPayload({
     url: 'https://example.com/a.zip', outputDir: '/tmp/out', filename: 'a.zip',
     mode: 'manual', preset: 'custom', concurrency: 999, blockCount: 0,
   });
-  assert.equal(out.concurrency, 32);
+  assert.equal(out.concurrency, 100);
   assert.equal(out.blockCount, 0);
 });
 

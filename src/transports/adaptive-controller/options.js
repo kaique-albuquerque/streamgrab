@@ -2,7 +2,7 @@
 
 export const ADAPTIVE_CONTROLLER_DEFAULTS = {
   min: 2,
-  max: 12,
+  max: 100,
   initial: 2,
   windowMs: 1200,
   perConnDropRatio: 0.3,
@@ -22,8 +22,8 @@ function clampInt(value, min, max) {
 /** Mescla as opções com os defaults e aplica os limites de min/max/initial. */
 export function resolveConfig(options = {}) {
   const cfg = { ...ADAPTIVE_CONTROLLER_DEFAULTS, ...options };
-  cfg.min = clampInt(cfg.min, 1, 64);
-  cfg.max = clampInt(cfg.max, cfg.min, 64);
+  cfg.min = clampInt(cfg.min, 1, 100);
+  cfg.max = clampInt(cfg.max, cfg.min, 100);
   cfg.initial = clampInt(cfg.initial, cfg.min, cfg.max);
   return cfg;
 }

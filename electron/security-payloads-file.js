@@ -24,7 +24,7 @@ function readHeaders(payload) {
 function clampConcurrency(value) {
   const n = Math.floor(Number(value));
   if (!Number.isFinite(n)) return 8;
-  return Math.min(32, Math.max(1, n));
+  return Math.min(100, Math.max(1, n));
 }
 
 function clampBlockCount(value) {
