@@ -9,7 +9,7 @@
 import { resolveIncludes } from '../template-include.js';
 
 export async function loadTemplates() {
-  const templates = ['tab', 'queue', 'history', 'transcribe', 'settings'];
+  const templates = ['tab', 'queue', 'history', 'transcribe', 'settings', 'files'];
   const base = new URL('./templates/', window.location.href);
   const target = document.getElementById('dynamicViews');
   for (const name of templates) {

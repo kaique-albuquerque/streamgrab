@@ -1,0 +1,73 @@
+      <section id="view-files" class="view" hidden>
+        <div class="view-header card">
+          <div>
+            <h2>Arquivos</h2>
+            <p class="hint-line">Baixe qualquer arquivo por URL direta — em partes paralelas quando o servidor aceita Range, com velocidade adaptativa automática.</p>
+          </div>
+        </div>
+
+        <div class="card files-form">
+          <label class="prompt">
+            <span class="prompt-title">URL do arquivo:</span>
+            <input id="fileUrl" type="url" placeholder="https://exemplo.com/arquivo.zip" />
+          </label>
+          <label class="prompt">
+            <span class="prompt-title">Pasta de saída:</span>
+            <div class="inline-row">
+              <input id="fileOutputDir" placeholder="Downloads" />
+              <button id="filePickDirBtn" class="button button-ghost" type="button">Escolher</button>
+            </div>
+          </label>
+          <label class="prompt">
+            <span class="prompt-title">Nome do arquivo:</span>
+            <input id="fileName" placeholder="arquivo.bin" />
+          </label>
+
+          <label class="prompt">
+            <span class="prompt-title">Modo:</span>
+            <select id="fileMode">
+              <option value="auto" selected>Automático — adapta conexões à velocidade do servidor</option>
+              <option value="manual">Manual — eu escolho conexões e partes</option>
+            </select>
+          </label>
+          <div id="fileManualOptions" class="files-manual" hidden>
+            <label class="prompt">
+              <span class="prompt-title">Preset:</span>
+              <select id="filePreset">
+                <option value="auto">Auto</option>
+                <option value="conservative">Conservador</option>
+                <option value="aggressive">Agressivo</option>
+                <option value="custom" selected>Personalizado</option>
+              </select>
+            </label>
+            <label class="prompt">
+              <span class="prompt-title">Conexões paralelas (1-32):</span>
+              <input id="fileConcurrency" type="number" min="1" max="32" value="8" />
+            </label>
+            <label class="prompt">
+              <span class="prompt-title">Partes/blocos (0 = automático):</span>
+              <input id="fileBlockCount" type="number" min="0" value="0" />
+            </label>
+          </div>
+
+          <div class="view-actions files-actions">
+            <button id="fileProbeBtn" class="button button-ghost" type="button">Analisar</button>
+            <button id="fileStartBtn" class="button button-accent" type="button">Baixar</button>
+            <button id="fileCancelBtn" class="button button-ghost" type="button" hidden>Cancelar</button>
+          </div>
+          <p class="hint-line" id="fileStatus" data-field="fileStatus"></p>
+        </div>
+
+        <div class="card files-plan" id="filePlanInfo" hidden>
+          <h3>Plano detectado</h3>
+          <div id="filePlanText" class="files-plan-text"></div>
+        </div>
+
+        <div class="card files-progress" id="fileProgressCard" hidden>
+          <div class="files-progress-bar-wrap">
+            <div id="fileProgressBar" class="files-progress-bar"></div>
+          </div>
+          <p id="fileProgressText" class="files-progress-text">Aguardando download…</p>
+          <p id="fileDecisionText" class="hint-line files-decision"></p>
+        </div>
+      </section>
