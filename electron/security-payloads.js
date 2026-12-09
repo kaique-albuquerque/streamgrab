@@ -36,3 +36,9 @@ export {
   validateTranslateJobPayload,
   validateTranslateModelPayload,
 } from './security-payloads-translate.js';
+
+export {
+  validateFileProbePayload,
+  validateFileStartPayload,
+  validateFileCancelPayload,
+} from './security-payloads-file.js';

@@ -29,7 +29,7 @@ test('smart-turbo: defaults e clamp de min/max/initial', () => {
   assert.equal(t.getConcurrency(), SMART_TURBO_DEFAULTS.initial);
   const cfg = t.config();
   assert.equal(cfg.min, 2);
-  assert.equal(cfg.max, 12);
+  assert.equal(cfg.max, 100);
 
   // initial fora de [min,max] e clampado
   const t2 = createSmartTurbo({ min: 4, max: 8, initial: 1 });
@@ -42,7 +42,7 @@ test('smart-turbo: defaults e clamp de min/max/initial', () => {
 });
 
 test('smart-turbo: rampa inicial sobe 2 -> 4 -> 8 -> 12 quando estavel', () => {
-  const t = createSmartTurbo({ windowMs: 1000 });
+  const t = createSmartTurbo({ windowMs: 1000, max: 12 });
   // Servidor sem throttle: por-conexao constante (total proporcional a active).
   let d1 = t.sample(win(4 * 1024 * 1024, 2)); // 4 MB/s total com 2 conexoes
   assert.equal(d1.concurrency, 2, 'primeira janela e referencia (hold)');
@@ -61,7 +61,7 @@ test('smart-turbo: rampa inicial sobe 2 -> 4 -> 8 -> 12 quando estavel', () => {
 });
 
 test('smart-turbo: throttling agregado reduz e nao sobe durante o cooldown', () => {
-  const t = createSmartTurbo({ windowMs: 1000 });
+  const t = createSmartTurbo({ windowMs: 1000, max: 12 });
   // Subida limpa ate o max (12) com por-conexao estavel em 2 MB/s.
   t.sample(win(4 * 1024 * 1024, 2)); // ref
   t.sample(win(8 * 1024 * 1024, 2)); // -> 4
@@ -118,7 +118,7 @@ test('smart-turbo: nunca ultrapassa max nem fica abaixo de min', () => {
 });
 
 test('smart-turbo: no pico, queda suave (<30%) com total estagnado -> hold', () => {
-  const t = createSmartTurbo();
+  const t = createSmartTurbo({ max: 12 });
   // Rampa limpa ate o max (12) com perConn 2 MB/s.
   t.sample(win(4 * 1024 * 1024, 2)); // ref
   t.sample(win(4 * 1024 * 1024, 2)); // -> 4

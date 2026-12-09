@@ -1,0 +1,47 @@
+/* styles-files.css — view Arquivos: formulário, plano e progresso */
+.files-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.files-manual {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.files-actions {
+  margin-top: 4px;
+}
+
+.files-plan-text {
+  white-space: pre-line;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.files-progress-bar-wrap {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.files-progress-bar {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.files-progress-text {
+  margin: 10px 0 4px;
+  font-weight: 600;
+}
+
+.files-decision {
+  margin: 0;
+}

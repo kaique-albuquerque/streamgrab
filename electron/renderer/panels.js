@@ -15,9 +15,11 @@ import { createQueuePanel } from './panel-queue.js';
 import { createHistoryPanel } from './panel-history.js';
 import { createSettingsPanel } from './panel-settings.js';
 import { createTranscribePanel } from './panel-transcribe.js';
+import { createFilesPanel } from './panel-files.js';
 
 const VIEW_BUTTONS = {
   videos: 'viewVideosBtn',
+  files: 'viewFilesBtn',
   queue: 'viewQueueBtn',
   history: 'viewHistoryBtn',
   transcribe: 'viewTranscribeBtn',
@@ -37,6 +39,7 @@ export function createPanelsController({ dom, tabsController }) {
     onRefreshQueue: () => queuePanel.refreshQueuePanel(),
   });
   const transcribePanel = createTranscribePanel();
+  const filesPanel = createFilesPanel();
 
   function switchView(name) {
     if (!VIEWS.includes(name)) return;
@@ -59,6 +62,7 @@ export function createPanelsController({ dom, tabsController }) {
     };
 
     wire('viewVideosBtn', () => switchView('videos'));
+    wire('viewFilesBtn', () => switchView('files'));
     wire('viewQueueBtn', () => switchView('queue'));
     wire('viewHistoryBtn', () => switchView('history'));
     wire('viewTranscribeBtn', () => switchView('transcribe'));
@@ -85,6 +89,7 @@ export function createPanelsController({ dom, tabsController }) {
     queuePanel.refreshQueuePanel();
     historyPanel.refreshHistoryPanel();
     settingsPanel.renderSettingsPanel();
+    filesPanel.initializeFilesPanel();
   }
 
   return {
@@ -99,5 +104,6 @@ export function createPanelsController({ dom, tabsController }) {
     handleTranscribeEvent: (channel, data) => transcribePanel.handleTranscribeEvent(channel, data),
     handleConvertEvent: (type, data) => transcribePanel.handleConvertEvent(type, data),
     handleTranslateEvent: (type, data) => transcribePanel.handleTranslateEvent(type, data),
+    handleFileEvent: (data) => filesPanel.handleFileEvent(data),
   };
 }

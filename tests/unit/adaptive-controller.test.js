@@ -19,7 +19,7 @@ test('adaptive-controller: defaults e clamp de min/max/initial', () => {
   assert.equal(t.getConcurrency(), ADAPTIVE_CONTROLLER_DEFAULTS.initial);
   const cfg = t.config();
   assert.equal(cfg.min, 2);
-  assert.equal(cfg.max, 12);
+  assert.equal(cfg.max, 100);
 
   const t2 = createAdaptiveController({ min: 4, max: 8, initial: 1 });
   assert.equal(t2.getConcurrency(), 4);
@@ -28,7 +28,7 @@ test('adaptive-controller: defaults e clamp de min/max/initial', () => {
 });
 
 test('adaptive-controller: sobe na rampa inicial e reduz em throttling', () => {
-  const t = createAdaptiveController({ windowMs: 1000 });
+  const t = createAdaptiveController({ windowMs: 1000, max: 12 });
   t.sample(win(4 * 1024 * 1024, 2));
   t.sample(win(8 * 1024 * 1024, 2));
   t.sample(win(16 * 1024 * 1024, 4));
@@ -84,4 +84,32 @@ test('adaptive-controller: timeout entra como backoff com reasonCode proprio', (
   assert.equal(d.reasonCode, 'timeout-backoff');
   assert.equal(d.action, 'down');
   assert.deepEqual(d.diagnostics.schedulerLimits, { downloadLimit: 8, hostLimit: 6, globalLimit: 12 });
+});
+
+test('adaptive-controller: detecta saturacao e fixa teto aprendido', () => {
+  const t = createAdaptiveController({ windowMs: 1000 });
+  // Rampa inicial: 2 -> 4 -> 8 (total proporcional as conexoes).
+  t.sample(win(4 * 1024 * 1024, 2));
+  t.sample(win(8 * 1024 * 1024, 2));
+  t.sample(win(16 * 1024 * 1024, 4));
+  t.sample(win(32 * 1024 * 1024, 8));
+  assert.equal(t.getConcurrency(), 16);
+
+  // Servidor satura em ~35 MB/s: subir para 16 derruba o por-conexao
+  // (throttling -> 8); estabilizado em 8, o teto e aprendido.
+  let d = t.sample(win(35 * 1024 * 1024, 16));
+  assert.equal(d.reasonCode, 'throttling');
+  assert.equal(t.getConcurrency(), 8);
+  t.sample(win(35 * 1024 * 1024, 8));
+  t.sample(win(35 * 1024 * 1024, 8));
+  t.sample(win(35 * 1024 * 1024, 8));
+  d = t.sample(win(35 * 1024 * 1024, 8));
+  assert.equal(d.reasonCode, 'saturation-hold');
+  assert.equal(d.action, 'hold');
+  assert.equal(t.getConcurrency(), 8);
+
+  // Nao insiste em subir mesmo com margem ate o max (100).
+  d = t.sample(win(35 * 1024 * 1024, 8));
+  assert.equal(d.reasonCode, 'saturation-hold');
+  assert.equal(t.getConcurrency(), 8);
 });

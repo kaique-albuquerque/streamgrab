@@ -16,7 +16,7 @@ export const QUEUE_STATE_LABELS = {
 
 export const TERMINAL_STATES = new Set(['completed', 'failed', 'cancelled']);
 export const ACTIVE_STATES = new Set(['analyzing', 'preparing', 'downloading', 'merging']);
-export const VIEWS = ['videos', 'queue', 'history', 'transcribe', 'settings'];
+export const VIEWS = ['videos', 'files', 'queue', 'history', 'transcribe', 'settings'];
 
 /** Estados dos jobs de transcrição (src/transcribe/job-manager.js). */
 export const TRANSCRIBE_STATE_LABELS = {

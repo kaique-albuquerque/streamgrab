@@ -14,6 +14,8 @@ export function createAdaptiveController(options = {}) {
 
   const state = {
     concurrency: cfg.initial,
+    learnedMax: null,
+    saturationStreak: 0,
     lastTotal: null,
     lastPerConn: null,
     cooldown: 0,
@@ -62,6 +64,8 @@ export function createAdaptiveController(options = {}) {
     }),
     reset: () => {
       state.concurrency = cfg.initial;
+      state.learnedMax = null;
+      state.saturationStreak = 0;
       state.lastTotal = null;
       state.lastPerConn = null;
       state.cooldown = 0;

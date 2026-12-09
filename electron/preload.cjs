@@ -112,4 +112,10 @@ contextBridge.exposeInMainWorld('api', {
   onTranslateJobUpdated: (cb) => ipcRenderer.on('translate:job-updated', (_e, data) => cb(data)),
   onTranslateRemoved: (cb) => ipcRenderer.on('translate:removed', (_e, data) => cb(data)),
   onTranslateModelProgress: (cb) => ipcRenderer.on('translate:model-progress', (_e, data) => cb(data)),
+
+  // Download de arquivos genéricos (view Arquivos).
+  fileProbe: (payload) => ipcRenderer.invoke('file:probe', payload),
+  fileStart: (payload) => ipcRenderer.invoke('file:start', payload),
+  fileCancel: (payload) => ipcRenderer.invoke('file:cancel', payload),
+  onFileProgress: (cb) => ipcRenderer.on('file:progress', (_e, data) => cb(data)),
 });

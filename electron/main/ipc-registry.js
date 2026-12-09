@@ -10,6 +10,7 @@ import { registerHistoryHandlers, registerSettingsHandlers } from '../ipc/histor
 import { registerTranscribeHandlers } from '../ipc/transcribe-handlers.js';
 import { registerConvertStartHandler, registerConvertCancelHandler } from '../ipc/convert-handlers.js';
 import { registerTranslateHandlers } from '../ipc/translate-handlers.js';
+import { registerFileHandlers } from '../ipc/file-handlers.js';
 
 /** Registra todos os handlers IPC de uma vez. */
 export function registerAllHandlers(clipboardWatcher) {
@@ -23,4 +24,5 @@ export function registerAllHandlers(clipboardWatcher) {
   registerConvertStartHandler();
   registerConvertCancelHandler();
   registerTranslateHandlers();
+  registerFileHandlers();
 }
