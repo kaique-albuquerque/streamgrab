@@ -23,14 +23,14 @@ function readHeaders(payload) {
 
 function clampConcurrency(value) {
   const n = Math.floor(Number(value));
-  if (!Number.isFinite(n) || n <= 0) return 8;
+  if (!Number.isFinite(n)) return 8;
   return Math.min(32, Math.max(1, n));
 }
 
 function clampBlockCount(value) {
   const n = Math.floor(Number(value));
   if (!Number.isFinite(n) || n < 0) return 0;
-  return n;
+  return Math.min(1024, n);
 }
 
 /** Valida o payload de `file:probe`. Retorna o payload limpo ou null. */

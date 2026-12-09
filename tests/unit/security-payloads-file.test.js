@@ -29,3 +29,19 @@ test('cancel exige jobId valido', () => {
   assert.equal(validateFileCancelPayload({ jobId: '' }), null);
   assert.ok(validateFileCancelPayload({ jobId: 'job-1' }));
 });
+
+test('start clampa blockCount em teto seguro (<=1024)', () => {
+  const out = validateFileStartPayload({
+    url: 'https://example.com/a.zip', outputDir: '/tmp/out', filename: 'a.zip',
+    mode: 'manual', preset: 'custom', concurrency: 8, blockCount: 100000000,
+  });
+  assert.ok(out.blockCount <= 1024);
+});
+
+test('start clampa concurrency 0 para o minimo 1', () => {
+  const out = validateFileStartPayload({
+    url: 'https://example.com/a.zip', outputDir: '/tmp/out', filename: 'a.zip',
+    mode: 'manual', preset: 'custom', concurrency: 0, blockCount: 0,
+  });
+  assert.equal(out.concurrency, 1);
+});

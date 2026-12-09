@@ -51,6 +51,7 @@ function resolveOutputPath(outputDir, filename, overwriteAction) {
     throw err;
   }
   if (overwriteAction === 'overwrite') return { output };
+  if (fs.existsSync(`${output}.resume.json`)) return { output };
   const ext = path.extname(filename);
   const base = ext ? filename.slice(0, -ext.length) : filename;
   for (let i = 1; i < 1000; i++) {
@@ -95,17 +96,22 @@ export function registerFileHandlers() {
     const controller = fileJobStore.begin(jobId);
     const startedAt = Date.now();
     let lastDecision = null;
+    let lastProgress = { downloaded: 0, total: 0, speedBps: 0, etaMs: null };
 
     const emitProgress = (partial) => {
       const elapsed = Date.now() - startedAt;
-      const downloaded = partial?.bytesDownloaded ?? partial?.downloaded ?? 0;
+      const downloaded = partial?.bytesDownloaded ?? partial?.downloaded ?? lastProgress.downloaded;
+      const total = partial?.totalBytes ?? partial?.total ?? lastProgress.total;
+      const speedBps = partial?.speed ?? partial?.speedBps ?? lastProgress.speedBps;
+      const etaMs = partial?.etaSeconds != null ? partial.etaSeconds * 1000 : (partial?.etaMs ?? lastProgress.etaMs);
+      lastProgress = { downloaded, total, speedBps, etaMs };
       broadcastFileProgress({
         jobId,
         downloaded,
-        total: partial?.totalBytes ?? partial?.total ?? 0,
-        speedBps: partial?.speed ?? partial?.speedBps ?? 0,
+        total,
+        speedBps,
         avgSpeedBps: elapsed > 0 ? Math.round((downloaded / elapsed) * 1000) : 0,
-        etaMs: partial?.etaSeconds != null ? partial.etaSeconds * 1000 : (partial?.etaMs ?? null),
+        etaMs,
         activeConnections: lastDecision?.concurrency ?? null,
         decision: lastDecision,
         done: false,

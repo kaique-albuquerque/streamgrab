@@ -25,11 +25,12 @@ function filenameFromUrl(url) {
   }
 }
 
-async function requestProbe(url, { method, headers }) {
+async function requestProbe(url, { method, headers, signal }) {
   const res = await fetch(url, {
     method,
     headers,
     redirect: 'follow',
+    signal,
   });
   try {
     const contentRange = res.headers.get('content-range') || '';
@@ -67,21 +68,22 @@ function capabilityScore(capability) {
   return 1;
 }
 
-export async function probeFileDownload(url, { headers = {} } = {}) {
+export async function probeFileDownload(url, { headers = {}, signal } = {}) {
   const normalized = normalizeHeaders({
     'Accept-Encoding': 'identity',
     ...headers,
   });
 
   const attempts = [
-    { method: 'HEAD', headers: normalized, probeMethod: 'head' },
-    { method: 'GET', headers: { ...normalized, Range: 'bytes=0-0' }, probeMethod: 'range-0-0' },
-    { method: 'GET', headers: normalized, probeMethod: 'plain-get' },
+    { method: 'HEAD', headers: normalized, probeMethod: 'head', signal },
+    { method: 'GET', headers: { ...normalized, Range: 'bytes=0-0' }, probeMethod: 'range-0-0', signal },
+    { method: 'GET', headers: normalized, probeMethod: 'plain-get', signal },
   ];
 
   let lastError = null;
   let best = null;
   for (const attempt of attempts) {
+    if (signal?.aborted) throw signal.reason || new Error('Operacao cancelada.');
     try {
       const result = await requestProbe(url, attempt);
       if (!result.ok) throw new Error(`HTTP ${result.status}`);
