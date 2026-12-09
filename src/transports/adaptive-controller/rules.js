@@ -70,25 +70,49 @@ export function evaluateWindow(cfg, state, metrics) {
     reason = `throttling: por-conexao caiu ${dropPct}% -> backoff para ${state.concurrency}`;
   } else if (state.cooldown > 0) {
     state.cooldown--;
-    reasonCode = 'cooldown';
-    reason = `cooldown (${state.cooldown} janelas restantes)`;
+    const totalStable = state.lastTotal != null
+      && total > 0
+      && Math.abs(total - state.lastTotal) <= state.lastTotal * cfg.saturationRatio;
+    state.saturationStreak = totalStable ? state.saturationStreak + 1 : 0;
+    if (state.saturationStreak >= cfg.saturationWindows && state.samples > cfg.rampUpSamples + 1) {
+      state.learnedMax = state.concurrency;
+      reasonCode = 'saturation-hold';
+      reason = `servidor saturado em ~${Math.round(total / 1048576)} MB/s; teto aprendido em ${state.concurrency} conexoes`;
+    } else {
+      reasonCode = 'cooldown';
+      reason = `cooldown (${state.cooldown} janelas restantes)`;
+    }
+  } else if (state.learnedMax != null && state.concurrency >= state.learnedMax) {
+    reasonCode = 'saturation-hold';
+    reason = `servidor saturado em ~${Math.round(total / 1048576)} MB/s; mantendo ${state.concurrency} conexoes (teto aprendido)`;
   } else if (state.concurrency < cfg.max) {
     const totalGrew = state.lastTotal != null && total > state.lastTotal * (1 + cfg.totalGainRatio);
-    state.growthStreak = totalGrew ? state.growthStreak + 1 : 0;
-    const ramp = state.samples > 1 && state.samples <= cfg.rampUpSamples + 1;
-    if (ramp || (totalGrew && state.growthStreak >= 2)) {
-      const next = normalizeWith(cfg, Math.min(cfg.max, state.concurrency * 2));
-      if (next > state.concurrency) {
-        state.concurrency = next;
-        action = 'up';
-      }
-      reasonCode = ramp ? 'ramp-up' : 'growth-up';
-      reason = ramp
-        ? `rampa inicial (${state.samples}/${cfg.rampUpSamples})`
-        : 'total cresceu; escalando';
+    const totalStable = state.lastTotal != null
+      && total > 0
+      && Math.abs(total - state.lastTotal) <= state.lastTotal * cfg.saturationRatio;
+    state.saturationStreak = totalStable ? state.saturationStreak + 1 : 0;
+    if (state.saturationStreak >= cfg.saturationWindows && state.samples > cfg.rampUpSamples + 1) {
+      state.learnedMax = state.concurrency;
+      reasonCode = 'saturation-hold';
+      reason = `servidor saturado em ~${Math.round(total / 1048576)} MB/s; teto aprendido em ${state.concurrency} conexoes`;
     } else {
-      reasonCode = 'plateau-hold';
-      reason = 'total estagnou; estabilizando';
+      state.growthStreak = totalGrew ? state.growthStreak + 1 : 0;
+      const ramp = state.samples > 1 && state.samples <= cfg.rampUpSamples + 1;
+      if (ramp || (totalGrew && state.growthStreak >= 2)) {
+        const ceiling = state.learnedMax != null ? Math.min(cfg.max, state.learnedMax) : cfg.max;
+        const next = normalizeWith(cfg, Math.min(ceiling, state.concurrency * 2));
+        if (next > state.concurrency) {
+          state.concurrency = next;
+          action = 'up';
+        }
+        reasonCode = ramp ? 'ramp-up' : 'growth-up';
+        reason = ramp
+          ? `rampa inicial (${state.samples}/${cfg.rampUpSamples})`
+          : 'total cresceu; escalando';
+      } else {
+        reasonCode = 'plateau-hold';
+        reason = 'total estagnou; estabilizando';
+      }
     }
   } else {
     reasonCode = 'max-limit';

@@ -7,6 +7,8 @@ export const ADAPTIVE_CONTROLLER_DEFAULTS = {
   windowMs: 1200,
   perConnDropRatio: 0.3,
   totalGainRatio: 0.05,
+  saturationRatio: 0.05,
+  saturationWindows: 3,
   backoffFactor: 0.5,
   cooldownWindows: 3,
   rampUpSamples: 3,
