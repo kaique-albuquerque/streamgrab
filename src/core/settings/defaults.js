@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   clipboardWatch: true,
   tutorialCompleted: false, // SPEC-02: tour interativo na primeira execução
   theme: 'system',
+  language: 'en', // UI do Electron: 'pt' | 'en' | 'es' (resolvido do sistema na 1ª execução)
   onComplete: '',
   historyRetentionDays: 0,
   // SPEC-09: Transcrição de vídeo
@@ -49,6 +50,7 @@ export const SCHEMA = {
   clipboardWatch: { type: 'boolean', clamp: null },
   tutorialCompleted: { type: 'boolean', clamp: null },
   theme: { type: 'string', clamp: null },
+  language: { type: 'string', clamp: null },
   onComplete: { type: 'string', clamp: null },
   historyRetentionDays: { type: 'number', clamp: [0, 3650] },
   // SPEC-09: Transcrição de vídeo

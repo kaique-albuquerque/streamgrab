@@ -3,11 +3,15 @@
  */
 
 import { DEFAULT_SETTINGS, SCHEMA } from './defaults.js';
+import { isSupportedLanguage, normalizeLanguageCode } from './language.js';
 
 /** Coage um valor segundo o schema. Retorna `undefined` para chave desconhecida. */
 export function coerce(key, value, current) {
   const spec = SCHEMA[key];
   if (!spec) return undefined; // chave desconhecida: ignorada
+  if (key === 'language') {
+    return isSupportedLanguage(value) ? normalizeLanguageCode(value) : current;
+  }
   let out = value;
   if (spec.type === 'number') {
     out = Number(value);
