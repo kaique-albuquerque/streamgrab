@@ -22,6 +22,11 @@ const RANGE_FALLBACK_CODES = new Set([
   'RATE_LIMIT_ERROR',
 ]);
 
+// Teto do modo Automático: o Smart Turbo começa em 2 conexões e só sobe
+// enquanto a velocidade total cresce (até este teto); servidor fraco
+// estabiliza sozinho em poucas conexões.
+const AUTO_CONCURRENCY_CEILING = 100;
+
 async function clearResumeSidecar(output) {
   await fs.promises.unlink(defaultStatePath(output)).catch(() => {});
 }
@@ -54,7 +59,7 @@ export async function probeFile(url, { headers = {}, signal } = {}) {
   const plan = planFileDownload({
     totalBytes: probed.totalBytes,
     capability: probed.capability,
-    userConcurrency: 8,
+    userConcurrency: AUTO_CONCURRENCY_CEILING,
     userBlockCount: 0,
     preset: 'auto',
   });
@@ -88,7 +93,7 @@ export async function startFileDownload({
   const plan = planFileDownload({
     totalBytes: probed.totalBytes,
     capability: probed.capability,
-    userConcurrency: concurrency,
+    userConcurrency: mode === 'auto' ? AUTO_CONCURRENCY_CEILING : concurrency,
     userBlockCount: blockCount,
     preset: mode === 'manual' ? preset : 'auto',
   });

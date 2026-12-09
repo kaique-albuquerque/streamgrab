@@ -66,6 +66,7 @@ test('probeFile retorna FULL_RANGE e plano multipart para servidor com Range', a
     const out = await probeFile(url, {});
     assert.equal(out.capability, 'FULL_RANGE');
     assert.equal(out.plan.mode, 'multipart');
+    assert.equal(out.plan.concurrency, 100);
   } finally { await stopServer(server); }
 });
 
