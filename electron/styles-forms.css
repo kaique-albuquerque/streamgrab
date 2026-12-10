@@ -25,12 +25,6 @@
   color: var(--muted);
 }
 
-.toggle input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
-}
-
 .button {
   border: 0;
   border-radius: 14px;
@@ -77,12 +71,6 @@ body[data-theme="light"] .theme-toggle {
   background: rgba(255, 255, 255, 0.04);
   color: var(--text);
   cursor: pointer;
-}
-
-.theme-toggle input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
 }
 
 .tab-close {

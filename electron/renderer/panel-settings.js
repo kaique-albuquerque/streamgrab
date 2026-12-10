@@ -5,6 +5,7 @@
 import { applyTheme } from './shared.js';
 import { t, setLanguage } from './i18n/index.js';
 import { enhanceNumberInput } from './custom-number.js';
+import { enhanceToggle } from './custom-toggle.js';
 import { showToast } from './toast.js';
 
 export function createSettingsPanel({ dom, onRefreshQueue, onQualityChange, onContainerChange }) {
@@ -20,7 +21,10 @@ export function createSettingsPanel({ dom, onRefreshQueue, onQualityChange, onCo
     for (const input of form.querySelectorAll('[data-setting]')) {
       const key = input.dataset.setting;
       const value = settings[key];
-      if (input.type === 'checkbox') input.checked = Boolean(value);
+      if (input.type === 'checkbox') {
+        input.checked = Boolean(value);
+        enhanceToggle(input)?.sync?.();
+      }
       else if (input.type === 'number') {
         input.value = value == null ? '' : String(value);
         // Slider/chip customizados acompanham o valor carregado.
