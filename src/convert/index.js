@@ -1,9 +1,11 @@
 /**
- * Conversão de vídeo local para MKV (remux, sem re-encode).
+ * Conversão de vídeo local entre MP4 e MKV (remux, sem re-encode).
  *
  * Uso:
  *   const r = await convertToMkv({ inputPath: '/v/a.mp4' });
  *   console.log(r.outputPath); // /v/a.mkv
+ *   const r2 = await convertToMkv({ inputPath: '/v/a.mkv', targetContainer: 'mp4' });
+ *   console.log(r2.outputPath); // /v/a.mp4
  */
 
 import fs from 'node:fs';
@@ -22,20 +24,28 @@ function clampPercent(value) {
   return Math.max(0, Math.min(100, Number(value) || 0));
 }
 
+/** Normaliza o contêiner de destino (`mkv|mp4`); inválido cai para `mkv`. */
+export function normalizeTargetContainer(value) {
+  const v = String(value || '').trim().toLowerCase();
+  return v === 'mp4' ? 'mp4' : 'mkv';
+}
+
 /**
- * Converte um vídeo para MKV.
+ * Converte um vídeo para o contêiner de destino (remux).
  *
  * @param {object} options
  * @param {string} options.inputPath - Arquivo de vídeo
- * @param {string} [options.outputPath] - Default: `<base>.mkv` ao lado
+ * @param {string} [options.targetContainer='mkv'] - `mkv` | `mp4`
+ * @param {string} [options.outputPath] - Default: `<base>.<alvo>` ao lado
  * @param {AbortSignal} [options.signal]
  * @param {Function} [options.onProgress] - `({ percent, outMs, totalMs })`
  * @param {Function} [options.onLog]
  * @param {object} [options.deps] - Injeção (testes): `{ run }`
- * @returns {Promise<{outputPath: string, size: number, durationMs: number, alreadyMkv: boolean}>}
+ * @returns {Promise<{outputPath: string, size: number, durationMs: number, alreadyInTarget: boolean, alreadyMkv: boolean}>}
  */
 export async function convertToMkv({
   inputPath,
+  targetContainer = 'mkv',
   outputPath,
   signal,
   onProgress,
@@ -47,16 +57,23 @@ export async function convertToMkv({
     ffmpegService.run({ args, onProgress: onProg, signal: sig }));
 
   const { ext, size: inputSize } = validateInput(inputPath);
+  const targetExt = normalizeTargetContainer(targetContainer);
 
-  // Já é MKV: nada a fazer (evita `ffmpeg -i x.mkv -c copy x.mkv`).
-  if (ext === 'mkv') {
-    return { outputPath: inputPath, size: inputSize, durationMs: 0, alreadyMkv: true };
+  // Já está no contêiner de destino: nada a fazer (evita remux inútil).
+  if (ext === targetExt) {
+    return {
+      outputPath: inputPath,
+      size: inputSize,
+      durationMs: 0,
+      alreadyInTarget: true,
+      alreadyMkv: targetExt === 'mkv',
+    };
   }
 
   const dir = path.dirname(inputPath);
   const base = path.basename(inputPath, path.extname(inputPath));
   const target = outputPath
-    || nextAvailableName(path.join(dir, `${base}.mkv`), (p) => fs.existsSync(p));
+    || nextAvailableName(path.join(dir, `${base}.${targetExt}`), (p) => fs.existsSync(p));
 
   if (signal?.aborted) {
     throw new ConvertError('Operação cancelada.', { code: 'CANCELLED' });
@@ -92,7 +109,7 @@ export async function convertToMkv({
     try { fs.rmSync(target, { force: true }); } catch { /* ignora */ }
     const detail = String(result?.stderr || '').slice(-400);
     throw new ConvertError(
-      'O FFmpeg não conseguiu converter (codec incompatível com MKV?). Tente re-encodar manualmente.',
+      `O FFmpeg não conseguiu converter (codec incompatível com ${targetExt.toUpperCase()}?). Tente re-encodar manualmente.`,
       { code: 'FFMPEG_FAILED', detail },
     );
   }
@@ -101,7 +118,16 @@ export async function convertToMkv({
   onProgress?.({ percent: 100, outMs: 0, totalMs: 0 });
   onLog?.(`[convert] OK: ${path.basename(target)}`);
 
-  return { outputPath: target, size, durationMs: Date.now() - startedAt, alreadyMkv: false };
+  return {
+    outputPath: target,
+    size,
+    durationMs: Date.now() - startedAt,
+    alreadyInTarget: false,
+    alreadyMkv: false,
+  };
 }
+
+/** Alias bidirecional de `convertToMkv` (aceita `targetContainer`). */
+export const convertVideo = convertToMkv;
 
 export default convertToMkv;
