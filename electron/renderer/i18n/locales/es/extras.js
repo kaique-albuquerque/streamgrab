@@ -2,8 +2,15 @@
 
 export const es_extras = {
   'translate.title': 'Traducir subtítulos',
-  'translate.hint': 'Archivo .srt en inglés → subtítulo en portugués, 100% local.',
+  'translate.hint': 'Traduce un .srt entre portugués, inglés, español, francés e italiano — 100% local.',
   'translate.model': 'Modelo',
+  'translate.sourceLang': 'Idioma de origen',
+  'translate.targetLang': 'Idioma de destino',
+  'translate.langPt': 'Portugués',
+  'translate.langEn': 'Inglés',
+  'translate.langEs': 'Español',
+  'translate.langFr': 'Francés',
+  'translate.langIt': 'Italiano',
   'translate.downloadModel': 'Descargar modelo',
   'translate.deleteModel': 'Eliminar modelo',
   'translate.start': '🌐 Seleccionar .srt y traducir',

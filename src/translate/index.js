@@ -46,6 +46,7 @@ export const DEFAULT_CHARS_PER_SECOND = 17;
  *
  * @param {object} options
  * @param {string} options.srtPath - Arquivo `.srt` de entrada
+ * @param {string} [options.sourceLang='en'] - Idioma de origem do .srt
  * @param {string} [options.targetLang='pt'] - Idioma de destino
  * @param {string} [options.model='qwen3-4b'] - Modelo GGUF
  * @param {number} [options.charsPerSecond=17] - Alvo de leitura
@@ -57,6 +58,7 @@ export const DEFAULT_CHARS_PER_SECOND = 17;
  */
 export async function translateSubtitle({
   srtPath,
+  sourceLang = 'en',
   targetLang = 'pt',
   model = DEFAULT_TRANSLATE_MODEL,
   charsPerSecond = DEFAULT_CHARS_PER_SECOND,
@@ -124,6 +126,8 @@ export async function translateSubtitle({
       cues: doc.cues,
       doc,
       chat: chatBound,
+      sourceLang,
+      targetLang,
       charsPerSecond,
       onProgress,
       onLog,

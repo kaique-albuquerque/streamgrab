@@ -5,8 +5,12 @@
 import fs from 'node:fs';
 import { isSafeAbsolutePath, isPathWithin } from './security-primitives.js';
 import { DEFAULT_TRANSLATE_MODEL, isKnownTranslateModel } from '../src/translate/model-manager.js';
-
-const TARGET_LANGS = new Set(['pt']);
+import {
+  isTranslateLanguage,
+  normalizeTranslateLanguage,
+  DEFAULT_SOURCE_LANGUAGE,
+  DEFAULT_TARGET_LANGUAGE,
+} from '../src/translate/languages.js';
 
 /**
  * Normaliza o id do modelo recebido do renderer.
@@ -43,10 +47,18 @@ export function validateTranslateStartPayload(payload = {}, allowedRoots = []) {
   const model = normalizeModel(payload?.model);
   if (!model) return null;
 
-  const targetLang = typeof payload?.targetLang === 'string' ? payload.targetLang.trim().toLowerCase() : 'pt';
-  if (!TARGET_LANGS.has(targetLang)) return null;
+  // Aceita variantes ('PT', 'pt-BR'); rejeita só o que não normaliza para
+  // um idioma suportado (ex.: 'de', número, objeto). Ausente = padrão.
+  const targetLang = payload?.targetLang == null || payload?.targetLang === ''
+    ? DEFAULT_TARGET_LANGUAGE
+    : normalizeTranslateLanguage(payload.targetLang, '');
+  if (!isTranslateLanguage(targetLang)) return null;
+  const sourceLang = payload?.sourceLang == null || payload?.sourceLang === ''
+    ? DEFAULT_SOURCE_LANGUAGE
+    : normalizeTranslateLanguage(payload.sourceLang, '');
+  if (!isTranslateLanguage(sourceLang)) return null;
 
-  return { srtPath, model, targetLang };
+  return { srtPath, model, sourceLang, targetLang };
 }
 
 /** Valida o payload de `translate:cancel` / operações por jobId. */

@@ -88,8 +88,28 @@
         <!-- Tradução de legendas (SPEC-10) -->
         <div class="card transcribe-new-card">
           <strong data-i18n="translate.title">Traduzir legendas</strong>
-          <p class="hint-line" data-i18n="translate.hint">Arquivo .srt em inglês → legenda em português, 100% local.</p>
+          <p class="hint-line" data-i18n="translate.hint">Traduza um .srt entre português, inglês, espanhol, francês e italiano — 100% local.</p>
           <div class="transcribe-options">
+            <label class="transcribe-field">
+              <span data-i18n="translate.sourceLang">Idioma de origem</span>
+              <select id="translateSourceLang" class="sort-select">
+                <option value="pt" data-i18n="translate.langPt">Português</option>
+                <option value="en" selected data-i18n="translate.langEn">Inglês</option>
+                <option value="es" data-i18n="translate.langEs">Espanhol</option>
+                <option value="fr" data-i18n="translate.langFr">Francês</option>
+                <option value="it" data-i18n="translate.langIt">Italiano</option>
+              </select>
+            </label>
+            <label class="transcribe-field">
+              <span data-i18n="translate.targetLang">Idioma de destino</span>
+              <select id="translateTargetLang" class="sort-select">
+                <option value="pt" selected data-i18n="translate.langPt">Português</option>
+                <option value="en" data-i18n="translate.langEn">Inglês</option>
+                <option value="es" data-i18n="translate.langEs">Espanhol</option>
+                <option value="fr" data-i18n="translate.langFr">Francês</option>
+                <option value="it" data-i18n="translate.langIt">Italiano</option>
+              </select>
+            </label>
             <label class="transcribe-field">
               <span data-i18n="translate.model">Modelo</span>
               <select id="translateModelSelect" class="sort-select"></select>
