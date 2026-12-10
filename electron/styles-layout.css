@@ -1,4 +1,4 @@
-/* styles-layout.css — tabbar, tab, panels, card, sidebar, steps, meta, prompts */
+/* styles-layout.css — tabbar, tab, panels, card, meta, prompts */
 .tabbar {
   display: flex;
   gap: 10px;
@@ -43,9 +43,7 @@ body[data-theme="light"] .tabbar {
 }
 
 .panel.active {
-  display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
-  gap: 16px;
+  display: block;
 }
 
 .card {
@@ -60,15 +58,11 @@ body[data-theme="light"] .card {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(245, 249, 253, 0.98));
 }
 
-.sidebar {
-  position: sticky;
-  top: 24px;
-  height: fit-content;
-}
-
 .content {
   display: grid;
   gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
 }
 
 .section-heading {
