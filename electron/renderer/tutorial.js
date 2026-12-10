@@ -1,18 +1,12 @@
 /**
- * TutorialController — Tour interativo para novos usuários.
- *
- * SPEC-02: docs/specs/02-tutorial-interativo.md
- *
- * Orquestra overlay, tooltip e navegação entre passos.
- * Módulos dedicados:
- *  - tutorial-steps.js     → definição dos passos
- *  - tutorial-position.js  → posicionamento inteligente do tooltip
- *  - tutorial-modals.js    → modais de URL Help e Quick Tips
+ * TutorialController — Tour interativo (SPEC-02).
+ * Passos: tutorial-steps.js · Posição: tutorial-position.js · Modais: tutorial-modals.js
  */
 
-import { STEPS } from './tutorial-steps.js';
+import { getSteps } from './tutorial-steps.js';
 import { positionTooltip } from './tutorial-position.js';
 import { showUrlHelp as _showUrlHelp, showQuickTips as _showQuickTips } from './tutorial-modals.js';
+import { t } from './i18n/index.js';
 
 export function createTutorialController({ onFinish, onSkip }) {
   let overlay = null;
@@ -53,7 +47,8 @@ export function createTutorialController({ onFinish, onSkip }) {
   function showStep(index) {
     cleanup();
 
-    const step = STEPS[index];
+    const steps = getSteps();
+    const step = steps[index];
     if (!step) {
       finish();
       return;
@@ -74,7 +69,7 @@ export function createTutorialController({ onFinish, onSkip }) {
     tooltip = document.createElement('div');
     tooltip.className = 'tour-tooltip';
     tooltip.setAttribute('role', 'dialog');
-    tooltip.setAttribute('aria-label', `Tour: ${step.title}`);
+    tooltip.setAttribute('aria-label', t('tutorial.ariaLabel', { title: step.title }));
 
     const titleEl = document.createElement('div');
     titleEl.className = 'tour-tooltip-title';
@@ -90,15 +85,15 @@ export function createTutorialController({ onFinish, onSkip }) {
     if (index > 0) {
       const prevBtn = document.createElement('button');
       prevBtn.className = 'button button-ghost';
-      prevBtn.textContent = '← Anterior';
+      prevBtn.textContent = t('tutorial.prev');
       prevBtn.addEventListener('click', () => showStep(index - 1));
       navEl.appendChild(prevBtn);
     }
 
-    const isLast = index === STEPS.length - 1;
+    const isLast = index === steps.length - 1;
     const nextBtn = document.createElement('button');
     nextBtn.className = isLast ? 'button button-accent' : 'button button-primary';
-    nextBtn.textContent = isLast ? '✓ Concluir' : 'Próximo →';
+    nextBtn.textContent = isLast ? t('tutorial.finish') : t('tutorial.next');
     nextBtn.addEventListener('click', () => {
       if (isLast) finish();
       else showStep(index + 1);
@@ -107,7 +102,7 @@ export function createTutorialController({ onFinish, onSkip }) {
 
     const skipBtn = document.createElement('button');
     skipBtn.className = 'button button-ghost';
-    skipBtn.textContent = 'Pular';
+    skipBtn.textContent = t('tutorial.skip');
     skipBtn.addEventListener('click', () => stop());
     navEl.appendChild(skipBtn);
 
@@ -128,7 +123,7 @@ export function createTutorialController({ onFinish, onSkip }) {
     }
     tooltip = null;
 
-    for (const step of STEPS) {
+    for (const step of getSteps()) {
       const el = document.querySelector(step.target);
       if (el) el.classList.remove('tour-highlight');
     }

@@ -3,6 +3,7 @@
  */
 
 import { labelOf } from './state.js';
+import { t } from '../i18n/index.js';
 
 export function createActions(ctx) {
   const { state, helpers, render, api } = ctx;
@@ -11,7 +12,7 @@ export function createActions(ctx) {
   async function refreshModels() {
     const res = await api().transcribeModels();
     if (!res?.ok) {
-      hint(res?.error?.message || 'Falha ao carregar os modelos Whisper.', true);
+      hint(res?.error?.message || t('models.loadFailed'), true);
       return;
     }
 
@@ -25,16 +26,16 @@ export function createActions(ctx) {
   async function download(model) {
     state.downloadingModel = model;
     state.pendingDelete = null;
-    hint(`Baixando "${labelOf(state, model)}"... você pode cancelar e retomar depois.`);
+    hint(t('models.downloadingHint', { label: labelOf(state, model) }));
     render.renderList();
 
     try {
       const res = await api().transcribeModelDownload({ model });
-      if (res?.cancelled) hint('Download cancelado. O progresso parcial foi mantido.');
-      else if (!res?.ok) hint(res?.error?.message || 'Falha no download do modelo.', true);
+      if (res?.cancelled) hint(t('models.downloadCancelled'));
+      else if (!res?.ok) hint(res?.error?.message || t('models.downloadFailed'), true);
       else hint('');
     } catch (err) {
-      hint(err?.message || 'Falha no download do modelo.', true);
+      hint(err?.message || t('models.downloadFailed'), true);
     } finally {
       state.downloadingModel = null;
       await refreshModels().catch(() => {});
@@ -49,14 +50,14 @@ export function createActions(ctx) {
     state.pendingDelete = null;
     const res = await api().transcribeModelDelete({ model });
     if (!res?.ok) {
-      hint(res?.error?.message || 'Falha ao excluir o modelo.', true);
+      hint(res?.error?.message || t('models.deleteFailed'), true);
       render.renderList();
       return;
     }
 
     if (res.selectionReset) {
       state.selectedModel = res.selectedModel || state.defaultModel;
-      hint(`"${labelOf(state, model)}" era o modelo em uso. O padrão "${labelOf(state, state.selectedModel)}" foi reativado.`);
+      hint(t('models.deletedWasInUse', { label: labelOf(state, model), fallback: labelOf(state, state.selectedModel) }));
     } else {
       hint('');
     }

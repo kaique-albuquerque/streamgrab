@@ -5,6 +5,7 @@
 import { formatBytes } from '../shared.js';
 import { LIST_ID, SELECT_ID } from './state.js';
 import { renderItem } from './render-item.js';
+import { t } from '../i18n/index.js';
 
 export function createRenderer(ctx) {
   const { state, helpers } = ctx;
@@ -26,7 +27,7 @@ export function createRenderer(ctx) {
     for (const status of state.models.values()) {
       const option = document.createElement('option');
       option.value = status.model;
-      option.textContent = status.installed ? status.label : `${status.label} — não baixado`;
+      option.textContent = status.installed ? status.label : t('models.notDownloadedSuffix', { label: status.label });
       select.appendChild(option);
     }
     select.disabled = state.models.size === 0;
@@ -50,7 +51,7 @@ export function createRenderer(ctx) {
 
     if (data.stage === 'done') {
       if (progressEl) progressEl.hidden = true;
-      if (stateEl) stateEl.textContent = 'Instalado — verificando integridade...';
+      if (stateEl) stateEl.textContent = t('models.verifying');
       return;
     }
 
@@ -58,7 +59,7 @@ export function createRenderer(ctx) {
     if (barEl) barEl.style.width = `${pct}%`;
     if (labelEl) labelEl.textContent = `${pct}%`;
     if (stateEl && data.total > 0) {
-      stateEl.textContent = `Baixando... ${pct}% (${formatBytes(data.downloaded)} de ${formatBytes(data.total)})`;
+      stateEl.textContent = t('models.downloadingPct', { pct, downloaded: formatBytes(data.downloaded), total: formatBytes(data.total) });
     }
   }
 

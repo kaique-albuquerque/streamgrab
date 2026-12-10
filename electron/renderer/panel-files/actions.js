@@ -3,19 +3,20 @@
  */
 
 import { el, setStatus, describePlan } from './shared.js';
+import { t } from '../i18n/index.js';
 
 export function createFilesActions(state) {
   async function probe() {
     const url = el('fileUrl')?.value.trim() || '';
     if (!url) {
-      setStatus('Informe a URL do arquivo.', false);
+      setStatus(t('files.statusNeedUrl'), false);
       return;
     }
-    setStatus('Analisando servidor…');
+    setStatus(t('files.statusProbing'));
     try {
       const res = await window.api.fileProbe({ url });
       if (!res?.ok) {
-        setStatus(res?.error?.message || 'Não foi possível analisar o arquivo.', false);
+        setStatus(res?.error?.message || t('files.statusProbeFailed'), false);
         return;
       }
       if (res.filename && el('fileName')) el('fileName').value = res.filename;
@@ -23,9 +24,9 @@ export function createFilesActions(state) {
       const planText = el('filePlanText');
       if (planInfo) planInfo.hidden = false;
       if (planText) planText.textContent = describePlan(res);
-      setStatus('Análise concluída. Confira o plano e clique em Baixar.');
+      setStatus(t('files.statusProbeDone'));
     } catch (err) {
-      setStatus(err?.message || 'Falha ao analisar o arquivo.', false);
+      setStatus(err?.message || t('files.statusProbeError'), false);
     }
   }
 
@@ -48,14 +49,14 @@ export function createFilesActions(state) {
   async function start() {
     const payload = readStartPayload();
     if (!payload) {
-      setStatus('Informe URL, nome do arquivo e pasta de saída.', false);
+      setStatus(t('files.statusNeedFields'), false);
       return;
     }
-    setStatus('Iniciando download…');
+    setStatus(t('files.statusStarting'));
     try {
       const res = await window.api.fileStart(payload);
       if (!res?.ok) {
-        setStatus(res?.error?.message || 'Não foi possível iniciar o download.', false);
+        setStatus(res?.error?.message || t('files.statusStartFailed'), false);
         return;
       }
       state.currentJobId = res.jobId;
@@ -63,9 +64,9 @@ export function createFilesActions(state) {
       if (cancelBtn) cancelBtn.hidden = false;
       const card = el('fileProgressCard');
       if (card) card.hidden = false;
-      setStatus(`Baixando para ${res.output || payload.filename}…`);
+      setStatus(t('files.statusDownloadingTo', { output: res.output || payload.filename }));
     } catch (err) {
-      setStatus(err?.message || 'Falha ao iniciar o download.', false);
+      setStatus(err?.message || t('files.statusStartError'), false);
     }
   }
 
@@ -73,9 +74,9 @@ export function createFilesActions(state) {
     if (!state.currentJobId) return;
     try {
       await window.api.fileCancel({ jobId: state.currentJobId });
-      setStatus('Cancelamento solicitado…');
+      setStatus(t('files.statusCancelling'));
     } catch (err) {
-      setStatus(err?.message || 'Falha ao cancelar o download.', false);
+      setStatus(err?.message || t('files.statusCancelError'), false);
     }
   }
 

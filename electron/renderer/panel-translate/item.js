@@ -5,7 +5,8 @@
  * erro (quando error) e ações (cancelar / repetir / remover).
  */
 
-import { TRANSLATE_STATE_LABELS, TRANSLATE_STAGE_LABELS } from '../panel-constants.js';
+import { translateStateLabel, translateStageLabel } from '../panel-constants.js';
+import { t } from '../i18n/index.js';
 
 /** Normaliza o percentual para 0..100. */
 export function clampPercent(value) {
@@ -21,17 +22,17 @@ function renderHead(job, doc) {
   wrap.style.minWidth = '0';
   const title = doc.createElement('div');
   title.className = 'queue-item-title';
-  title.textContent = job.srtPath?.split(/[\\/]/).pop() || job.srtPath || 'Legenda';
+  title.textContent = job.srtPath?.split(/[\\/]/).pop() || job.srtPath || t('translate.subtitle');
   const sub = doc.createElement('div');
   sub.className = 'queue-item-url';
-  const stage = job.status === 'running' ? TRANSLATE_STAGE_LABELS[job.stage] || job.stage || '' : '';
+  const stage = job.status === 'running' ? translateStageLabel(job.stage) || job.stage || '' : '';
   sub.textContent = stage || '';
   wrap.append(title, sub);
 
   const pill = doc.createElement('span');
   pill.className = 'job-state';
   pill.dataset.state = job.status || 'queued';
-  pill.textContent = TRANSLATE_STATE_LABELS[job.status] || job.status || '';
+  pill.textContent = translateStateLabel(job.status) || job.status || '';
 
   head.append(wrap, pill);
   return head;
@@ -76,9 +77,9 @@ function renderActions(job, onAction, doc) {
     actions.appendChild(btn);
   };
 
-  if (job.status === 'running' || job.status === 'queued') add('Cancelar', 'cancel');
-  if (job.status === 'error' || job.status === 'cancelled') add('Repetir', 'retry');
-  if (['done', 'error', 'cancelled'].includes(job.status)) add('Remover', 'remove');
+  if (job.status === 'running' || job.status === 'queued') add(t('common.cancel'), 'cancel');
+  if (job.status === 'error' || job.status === 'cancelled') add(t('common.retry'), 'retry');
+  if (['done', 'error', 'cancelled'].includes(job.status)) add(t('common.remove'), 'remove');
 
   return actions.childElementCount > 0 ? actions : null;
 }

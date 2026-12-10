@@ -3,6 +3,7 @@
  */
 
 import { formatBytes } from '../shared.js';
+import { t } from '../i18n/index.js';
 
 /** Normaliza o percentual para o intervalo 0..100. */
 export function clampPercent(value) {
@@ -45,7 +46,7 @@ export function renderFiles(job, onJobAction) {
     chip.type = 'button';
     chip.className = 'transcribe-file-chip';
     chip.textContent = `${file.format.toUpperCase()} · ${formatBytes(file.size || 0)}`;
-    chip.title = `Abrir ${file.path}`;
+    chip.title = t('transcribe.openFile', { path: file.path });
     chip.addEventListener('click', () => onJobAction?.('open-file', file));
     wrap.appendChild(chip);
   }

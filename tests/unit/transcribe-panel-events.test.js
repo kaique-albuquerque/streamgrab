@@ -12,6 +12,10 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { setCurrentLanguage } from '../../electron/renderer/i18n/index.js';
+
+// Os rótulos esperados abaixo estão em PT-BR (comportamento histórico).
+setCurrentLanguage('pt');
 
 const VIDEO_PATH = 'C:\\videos\\aula.mp4';
 

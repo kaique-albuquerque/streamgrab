@@ -5,6 +5,7 @@
 
 import { formatBytes, formatSpeed, formatEta } from '../dashboard-formatters.js';
 import { el, setStatus } from './shared.js';
+import { t } from '../i18n/index.js';
 
 export function createFilesProgress(state) {
   function handleFileEvent(data) {
@@ -19,7 +20,7 @@ export function createFilesProgress(state) {
     if (text) {
       const speed = formatSpeed(data.speedBps);
       const eta = data.etaMs != null ? formatEta(data.etaMs / 1000) : '—';
-      const conns = data.activeConnections != null ? ` • ${data.activeConnections} conexões` : '';
+      const conns = data.activeConnections != null ? t('files.progressConnections', { count: data.activeConnections }) : '';
       text.textContent = `${formatBytes(downloaded)} / ${formatBytes(total)} (${percent}%) • ${speed} • ETA ${eta}${conns}`;
     }
     if (decisionText && data.decision?.reason) {
@@ -30,9 +31,9 @@ export function createFilesProgress(state) {
       if (cancelBtn) cancelBtn.hidden = true;
       state.currentJobId = null;
       if (data.error) {
-        setStatus(data.cancelled ? 'Download cancelado. O parcial foi preservado para retomada.' : `Falha: ${data.error}`, !data.cancelled);
+        setStatus(data.cancelled ? t('files.progressCancelled') : t('files.progressFailed', { error: data.error }), !data.cancelled);
       } else {
-        setStatus(`Download concluído: ${data.output || ''}`);
+        setStatus(t('files.progressDone', { output: data.output || '' }));
       }
     }
   }

@@ -1,6 +1,7 @@
 /** Feedback de estado na aba: status, log, métricas, progresso e steps. */
 
 import { resolveDesiredFilename } from './filename.js';
+import { t } from '../i18n/index.js';
 
 export const STEP_ORDER = ['ffmpeg', 'url', 'variant', 'file', 'dir', 'download'];
 
@@ -53,5 +54,5 @@ export function refreshResolvedOutput(state, defaultOutputDir) {
   const dir = state.fields.outputDir.value.trim() || defaultOutputDir || '';
   const outputName = resolveDesiredFilename(state);
   const output = dir ? `${dir}/${outputName}` : outputName;
-  state.fields.resolvedOutput.textContent = output || 'Ainda nao definida';
+  state.fields.resolvedOutput.textContent = output || t('steps.notDefined');
 }

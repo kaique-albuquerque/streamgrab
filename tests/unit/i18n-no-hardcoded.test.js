@@ -29,6 +29,8 @@ function visibleLines(file) {
       const trimmed = line.trim();
       return trimmed && !trimmed.startsWith('//') && !trimmed.startsWith('*') && !trimmed.startsWith('/*');
     })
+    // Ignora comentários de fim de linha (// ...) e de bloco inline (/* ... */).
+    .map(({ line, n }) => ({ line: line.split('//')[0].split('/*')[0], n }))
     .filter(({ line }) => ACCENTED.test(line));
 }
 

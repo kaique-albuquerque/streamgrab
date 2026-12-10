@@ -1,7 +1,8 @@
 import { MAX_BATCH_URLS, parseBatchUrls } from './urls.js';
-import { MODAL_HTML } from './template.js';
+import { getModalHtml } from './template.js';
 import { appendProgress } from './dom.js';
 import { collectNames, renderNameFields } from './names.js';
+import { t } from '../i18n/index.js';
 
 export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
   let modalEl = null;
@@ -24,7 +25,7 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
       if (e.target === modalEl) close();
     });
 
-    modalEl.innerHTML = MODAL_HTML;
+    modalEl.innerHTML = getModalHtml();
 
     document.body.appendChild(modalEl);
 
@@ -51,13 +52,13 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
       renderNameFields(namesEl, urls, nameByUrl);
       const count = urls.length;
       if (count === 0) {
-        summaryEl.textContent = 'Cole as URLs acima. Cada vídeo será analisado e adicionado à fila.';
+        summaryEl.textContent = t('batch.summaryEmpty');
         summaryEl.classList.remove('error');
       } else if (count > MAX_BATCH_URLS) {
-        summaryEl.textContent = `⚠️ ${count} URLs detectadas — apenas as primeiras ${MAX_BATCH_URLS} serão processadas.`;
+        summaryEl.textContent = t('batch.summaryTooMany', { count, max: MAX_BATCH_URLS });
         summaryEl.classList.add('error');
       } else {
-        summaryEl.textContent = `${count} URL${count > 1 ? 's' : ''} detectada${count > 1 ? 's' : ''}. Máximo de ${MAX_BATCH_URLS} por lote.`;
+        summaryEl.textContent = t(count === 1 ? 'batch.summaryOne' : 'batch.summaryMany', { count, max: MAX_BATCH_URLS });
         summaryEl.classList.remove('error');
       }
     });
@@ -73,7 +74,7 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
     modalEl.querySelector('[data-action="start"]').addEventListener('click', async () => {
       const urls = parseBatchUrls(urlsField.value);
       if (urls.length === 0) {
-        summaryEl.textContent = '⚠️ Nenhuma URL válida encontrada.';
+        summaryEl.textContent = t('batch.noValidUrl');
         summaryEl.classList.add('error');
         return;
       }
@@ -91,7 +92,7 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
   async function runBatch({ urls, names, outputDir, turbo, audioExtract, summaryEl }) {
     const startBtn = modalEl.querySelector('[data-action="start"]');
     startBtn.disabled = true;
-    startBtn.textContent = 'Processando...';
+    startBtn.textContent = t('batch.processing');
     if (progressEl) {
       progressEl.hidden = false;
       progressEl.innerHTML = '';
@@ -103,7 +104,7 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
     // A modal pode ter sido fechada durante o processamento
     if (!modalEl) return;
     startBtn.disabled = false;
-    startBtn.textContent = 'Analisar e enfileirar';
+    startBtn.textContent = t('batch.start');
 
     if (result?.error) {
       summaryEl.textContent = `⚠️ ${result.error}`;
@@ -114,8 +115,9 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
     const ok = result?.ok ?? 0;
     const failed = result?.failed ?? 0;
     const firstError = (result?.results || []).find((r) => r.status === 'error');
-    let text = `✅ ${ok} enfileirado${ok !== 1 ? 's' : ''}${failed > 0 ? ` · ❌ ${failed} com erro` : ''}`;
-    if (ok > 0) text += ' · acompanhe na aba Fila';
+    let text = t(ok === 1 ? 'batch.resultOne' : 'batch.resultMany', { ok });
+    if (failed > 0) text += t('batch.resultFailed', { count: failed });
+    if (ok > 0) text += t('batch.resultQueueHint');
     if (firstError?.error) text += ` — ${firstError.error}`;
     summaryEl.textContent = text;
     if (failed > 0) summaryEl.classList.add('error');
@@ -128,7 +130,7 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
     try {
       return await api.batchEnqueue(payload);
     } catch (err) {
-      return { error: `Falha ao enfileirar: ${err?.message || err}` };
+      return { error: t('batch.enqueueFailed', { error: err?.message || err }) };
     }
   }
 

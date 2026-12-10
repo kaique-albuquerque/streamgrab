@@ -14,6 +14,7 @@ import {
   setStatus,
 } from './shared.js';
 import { renderMediaInfo, renderQualities, renderAudioSubtitleTracks, syncPreviewButton } from './video-tab-renderers.js';
+import { t } from './i18n/index.js';
 
 export function createTabAnalysis({ appState }) {
   async function analyzeTab(state) {
@@ -21,7 +22,7 @@ export function createTabAnalysis({ appState }) {
 
     const url = state.fields.url.value.trim();
     if (!url) {
-      setStatus(state, 'Nenhuma URL informada.');
+      setStatus(state, t('tabStatus.noUrl'));
       return;
     }
 
@@ -29,29 +30,29 @@ export function createTabAnalysis({ appState }) {
     markAllPreviousAsDone(state, 'url');
     resetProgress(state);
     state.fields.revealRow.hidden = true;
-    setStatus(state, 'Analisando playlist...');
-    state.fields.modeLabel.textContent = 'Analise de playlist em andamento';
+    setStatus(state, t('tabStatus.analyzing'));
+    state.fields.modeLabel.textContent = t('tabStatus.analyzingMode');
     state.fields.log.textContent = [
       '==============================================',
       'StreamGrab - HLS / DASH / YouTube / Redes sociais',
       '==============================================',
       '',
-      'Verificando FFmpeg...',
-      'FFmpeg OK.',
+      t('tabStatus.checkingFfmpeg'),
+      t('tabStatus.ffmpegOk'),
       '',
-      `URL do video/playlist: ${url}`,
-      'Analisando playlist...',
+      t('tabStatus.urlLine', { url }),
+      t('tabStatus.analyzingLog'),
     ].join('\n');
 
     try {
       const info = await window.api.analyzePlaylist({ url, headers: {} });
       if (info && info.ok === false) {
         const err = info.error || {};
-        setStatus(state, `Erro ao analisar: ${err.message || 'falha desconhecida'}`);
-        appendLog(state, `[ERRO] ${err.message || 'falha desconhecida'}`);
-        if (err.suggestedAction) appendLog(state, `Acao sugerida: ${err.suggestedAction}`);
-        if (err.detail) appendLog(state, `Detalhes: ${err.detail}`);
-        state.fields.modeLabel.textContent = 'Falha na analise';
+        setStatus(state, t('tabStatus.analysisError', { message: err.message || t('common.unknownFailure') }));
+        appendLog(state, `[ERRO] ${err.message || t('common.unknownFailure')}`);
+        if (err.suggestedAction) appendLog(state, t('tabStatus.suggestedAction', { action: err.suggestedAction }));
+        if (err.detail) appendLog(state, t('tabStatus.details', { detail: err.detail }));
+        state.fields.modeLabel.textContent = t('tabStatus.analysisFailed');
         return;
       }
 
@@ -72,10 +73,11 @@ export function createTabAnalysis({ appState }) {
         renderQualities(state);
         setActiveStep(state, 'variant');
         markAllPreviousAsDone(state, 'variant');
-        const title = info.title ? ` para "${info.title}"` : '';
-        state.fields.modeLabel.textContent = 'Formatos encontrados';
-        setStatus(state, `Formatos encontrados${title}. Se nada for escolhido, a melhor disponivel sera usada.`);
-        appendLog(state, `Formatos encontrados: ${info.variants.length}`);
+        state.fields.modeLabel.textContent = t('tabStatus.formatsFound');
+        setStatus(state, info.title
+          ? t('tabStatus.formatsFoundFor', { title: info.title })
+          : t('tabStatus.formatsFoundPlain'));
+        appendLog(state, t('tabStatus.formatsFoundLog', { count: info.variants.length }));
       } else if (info.kind === 'dash') {
         state.qualities = [];
         state.selectedVariantUri = '';
@@ -84,14 +86,14 @@ export function createTabAnalysis({ appState }) {
         renderQualities(
           state,
           best
-            ? `Manifesto DASH detectado. Melhor representacao encontrada: ${best.resolution || 'sem resolucao'}.`
-            : 'Manifesto DASH detectado. O FFmpeg resolvera as representacoes automaticamente.'
+            ? t('tabStatus.dashBest', { resolution: best.resolution || 'sem resolucao' })
+            : t('tabStatus.dashAuto')
         );
         setActiveStep(state, 'file');
         markAllPreviousAsDone(state, 'file');
-        state.fields.modeLabel.textContent = 'Manifesto DASH pronto';
-        setStatus(state, 'Manifesto DASH pronto para download.');
-        appendLog(state, `Representacoes DASH: ${info.videoRepresentations?.length || 0}`);
+        state.fields.modeLabel.textContent = t('tabStatus.dashReady');
+        setStatus(state, t('tabStatus.dashReadyStatus'));
+        appendLog(state, t('tabStatus.dashRepresentations', { count: info.videoRepresentations?.length || 0 }));
       } else {
         state.qualities = [];
         state.selectedVariantUri = '';
@@ -100,21 +102,21 @@ export function createTabAnalysis({ appState }) {
         renderQualities(
           state,
           info.kind === 'direct'
-            ? 'Arquivo direto detectado. O CLI seguira direto para o download.'
-            : 'Playlist unica detectada. O CLI seguiria direto para o download.'
+            ? t('tabStatus.directDetected')
+            : t('tabStatus.singleDetected')
         );
         setActiveStep(state, 'file');
         markAllPreviousAsDone(state, 'file');
-        state.fields.modeLabel.textContent = info.kind === 'direct' ? 'Arquivo direto pronto' : 'Playlist pronta';
-        setStatus(state, info.kind === 'direct' ? 'Arquivo direto pronto para download.' : 'Playlist pronta para download.');
-        appendLog(state, info.kind === 'direct' ? 'Arquivo direto detectado.' : 'Playlist unica detectada.');
+        state.fields.modeLabel.textContent = info.kind === 'direct' ? t('tabStatus.directReady') : t('tabStatus.playlistReady');
+        setStatus(state, info.kind === 'direct' ? t('tabStatus.directReadyStatus') : t('tabStatus.playlistReadyStatus'));
+        appendLog(state, info.kind === 'direct' ? t('tabStatus.directLog') : t('tabStatus.singleLog'));
       }
 
       refreshResolvedOutput(state, appState.defaultOutputDir);
       // SPEC-06: habilita o preview apenas para fontes suportadas
       syncPreviewButton(state);
     } catch (err) {
-      setStatus(state, `Erro ao analisar: ${err.message}`);
+      setStatus(state, t('tabStatus.analysisError', { message: err.message }));
       appendLog(state, `[ERRO] ${err.message}`);
       syncPreviewButton(state);
     }

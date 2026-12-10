@@ -1,11 +1,22 @@
 /** Botão de ajuda flutuante (FAB) com o menu de atalhos do tutorial. */
 
+import { t } from '../i18n/index.js';
+
+function esc(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function setupHelpFab({ tutorialController }) {
   const helpFab = document.createElement('button');
   helpFab.className = 'help-fab';
   helpFab.textContent = '?';
-  helpFab.title = 'Ajuda';
-  helpFab.setAttribute('aria-label', 'Abrir menu de ajuda');
+  helpFab.title = t('help.title');
+  helpFab.setAttribute('aria-label', t('help.openMenu'));
 
   helpFab.addEventListener('click', () => {
     if (tutorialController.isRunning()) return;
@@ -13,10 +24,10 @@ export function setupHelpFab({ tutorialController }) {
     const menu = document.createElement('div');
     menu.className = 'help-menu';
     menu.innerHTML = `
-      <button class="help-menu-item" data-action="tour">📖 Tour completo</button>
-      <button class="help-menu-item" data-action="urlhelp">❓ Como obter URL</button>
-      <button class="help-menu-item" data-action="tips">💡 Dicas rápidas</button>
-      <button class="help-menu-item" data-action="readme" target="_blank">📄 Ver README</button>
+      <button class="help-menu-item" data-action="tour">${esc(t('help.tour'))}</button>
+      <button class="help-menu-item" data-action="urlhelp">${esc(t('help.urlHelp'))}</button>
+      <button class="help-menu-item" data-action="tips">${esc(t('help.tips'))}</button>
+      <button class="help-menu-item" data-action="readme" target="_blank">${esc(t('help.readme'))}</button>
     `;
 
     // Posiciona o menu acima do FAB

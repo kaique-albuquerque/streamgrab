@@ -3,6 +3,7 @@
  */
 
 import { LIST_ID, SELECT_ID, labelOf } from './state.js';
+import { t } from '../i18n/index.js';
 
 export function createEvents(ctx) {
   const { state, helpers, render, actions } = ctx;
@@ -27,7 +28,7 @@ export function createEvents(ctx) {
         break;
       case 'delete':
         state.pendingDelete = model;
-        hint(`Excluir "${labelOf(state, model)}"? O arquivo será apagado do disco e baixado de novo se precisar.`);
+        hint(t('models.deleteConfirm', { label: labelOf(state, model) }));
         render.renderList();
         break;
       case 'delete-confirm':

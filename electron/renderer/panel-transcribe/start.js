@@ -1,5 +1,7 @@
 /** Enfileiramento de uma nova transcriÃ§Ã£o (formato, modelo, arquivo). */
 
+import { t } from '../i18n/index.js';
+
 export function createStartTranscription({ jobs, jobList, modelSection }) {
   return async function startTranscription() {
     const hintEl = document.getElementById('transcribeNewHint');
@@ -15,13 +17,13 @@ export function createStartTranscription({ jobs, jobList, modelSection }) {
     if (document.getElementById('transcribeFmtMd')?.checked) formats.push('md');
     if (document.getElementById('transcribeFmtSrt')?.checked) formats.push('srt');
     if (formats.length === 0) {
-      setHint('Selecione ao menos um formato de saÃ­da (.txt, .md ou .srt).', false);
+      setHint(t('transcribe.needFormat'), false);
       return;
     }
 
     const model = modelSection.getSelectedModel();
     if (!modelSection.isModelInstalled(model)) {
-      setHint('O modelo selecionado ainda nÃ£o foi baixado. Baixe-o na lista de modelos antes de transcrever.', false);
+      setHint(t('transcribe.modelNotDownloaded'), false);
       return;
     }
 
@@ -29,11 +31,11 @@ export function createStartTranscription({ jobs, jobList, modelSection }) {
     if (!videoPath) return; // usuÃ¡rio cancelou o diÃ¡logo
 
     const language = document.getElementById('transcribeLanguage')?.value || 'pt';
-    setHint('Enfileirando transcriÃ§Ã£o...');
+    setHint(t('transcribe.enqueuing'));
 
     const res = await window.api.transcribeStart({ videoPath, language, formats, model });
     if (!res?.ok) {
-      setHint(res?.error?.message || 'Falha ao iniciar a transcriÃ§Ã£o.', false);
+      setHint(res?.error?.message || t('transcribe.startFailed'), false);
       return;
     }
 

@@ -1,5 +1,7 @@
 /** Markup e montagem do overlay do preview. */
 
+import { t } from '../i18n/index.js';
+
 export function escapeHtml(text) {
   return String(text)
     .replace(/&/g, '&amp;')
@@ -20,23 +22,23 @@ export function createOverlay({ title, onClose, onDownload }) {
   modalEl.innerHTML = `
       <div class="preview-modal">
         <div class="preview-header">
-          <h2>▶ Preview — ${escapeHtml(title || 'Vídeo')}</h2>
+          <h2>${escapeHtml(t('preview.title', { title: title || t('common.video') }))}</h2>
           <button class="button button-ghost" data-action="close" type="button">✕</button>
         </div>
         <div class="preview-body">
           <div class="preview-stage" data-field="stage">
             <div class="preview-spinner">
               <div class="spinner"></div>
-              <p>Gerando preview (até 60s do vídeo)...</p>
+              <p>${escapeHtml(t('preview.generating'))}</p>
             </div>
           </div>
           <div class="preview-message" data-field="message" hidden></div>
         </div>
         <div class="preview-footer">
-          <span class="preview-hint">Trecho de demonstração — o download completo terá a duração total.</span>
+          <span class="preview-hint">${escapeHtml(t('preview.hint'))}</span>
           <div class="preview-actions">
-            <button class="button button-ghost" data-action="close2" type="button">Fechar</button>
-            <button class="button button-accent" data-action="download" type="button" disabled>⬇ Baixar agora</button>
+            <button class="button button-ghost" data-action="close2" type="button">${escapeHtml(t('preview.close'))}</button>
+            <button class="button button-accent" data-action="download" type="button" disabled>${escapeHtml(t('preview.downloadNow'))}</button>
           </div>
         </div>
       </div>

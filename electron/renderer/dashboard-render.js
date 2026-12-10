@@ -3,6 +3,7 @@
  */
 
 import { formatBytes, formatSpeed, formatEta, escapeHtml } from './dashboard-formatters.js';
+import { t } from './i18n/index.js';
 
 export function renderDashboard({
   container,
@@ -19,17 +20,17 @@ export function renderDashboard({
   getMetric,
 }) {
   const cards = [
-    card('active', '🟢 Ativos', String(active.length), `${queued.length + active.length} na fila`),
-    card('queue', '⏳ Na fila', String(queued.length), ''),
+    card('active', t('dashboard.active'), String(active.length), t('dashboard.inQueue', { count: queued.length + active.length })),
+    card('queue', t('dashboard.queued'), String(queued.length), ''),
     card(
       'done',
-      '✅ Concluídos',
+      t('dashboard.completed'),
       String(completed.length),
-      failed.length > 0 ? `${failed.length} falharam` : '',
+      failed.length > 0 ? t('dashboard.failedCount', { count: failed.length }) : '',
       failed.length > 0
     ),
-    card('speed', '⚡ Velocidade', formatSpeed(totalSpeedBps), ''),
-    card('eta', '⏱ ETA', etaSeconds > 0 ? formatEta(etaSeconds) : '—', ''),
+    card('speed', t('dashboard.speed'), formatSpeed(totalSpeedBps), ''),
+    card('eta', t('dashboard.eta'), etaSeconds > 0 ? formatEta(etaSeconds) : '—', ''),
   ].join('');
 
   const diskHtml = disk && disk.total ? renderDisk(disk) : '';
@@ -58,8 +59,8 @@ function renderDisk(disk) {
   const usedPct = disk.total > 0 ? Math.round((disk.used / disk.total) * 100) : 0;
   return `
     <div class="dash-disk">
-      <div class="dash-label">💾 Espaço em disco</div>
-      <div class="dash-sub">${formatBytes(disk.free)} livres de ${formatBytes(disk.total)}</div>
+      <div class="dash-label">${escapeHtml(t('dashboard.disk'))}</div>
+      <div class="dash-sub">${escapeHtml(t('dashboard.diskFree', { free: formatBytes(disk.free), total: formatBytes(disk.total) }))}</div>
       <div class="progress-bar disk"><span style="width:${usedPct}%"></span></div>
     </div>
   `;
@@ -72,7 +73,7 @@ export function renderProgress(active, totalBytes, downloadedBytes, getPercent, 
   const barsHtml = active
     .map((job) => {
       const pct = Math.min(100, Math.floor(pctOf(job)));
-      const filename = job.meta?.filename || job.title || 'Download';
+      const filename = job.meta?.filename || job.title || t('common.downloadLabel');
       const speed = metricOf(job.id, 'speed');
       const speedHtml = speed > 0 ? `<span class="mini-job-speed">${formatSpeed(speed)}</span>` : '';
       return `
@@ -92,7 +93,7 @@ export function renderProgress(active, totalBytes, downloadedBytes, getPercent, 
 
   return `
     <div class="dash-progress">
-      <div class="dash-label">📈 Progresso acumulado</div>
+      <div class="dash-label">${escapeHtml(t('dashboard.accumulated'))}</div>
       <div class="dash-sub">${formatBytes(downloadedBytes)} / ${formatBytes(totalBytes)} (${accPct}%)</div>
       ${barsHtml}
     </div>

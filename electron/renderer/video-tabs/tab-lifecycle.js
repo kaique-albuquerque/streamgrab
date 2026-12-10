@@ -1,12 +1,13 @@
 /** Ciclo de vida das abas de video: criar, ativar e remover. */
 
-import { markAllPreviousAsDone, refreshResolvedOutput, releaseOutput, setActiveStep, setStatus, syncMetrics } from '../shared.js';
+import { refreshResolvedOutput, releaseOutput, setStatus, syncMetrics } from '../shared.js';
 import { collectTabFields, createTabState } from '../video-tab-dom.js';
+import { t } from '../i18n/index.js';
 
 export function createTabLifecycle({ appState, dom, wireTabEvents }) {
   function addTab({ copyFrom } = {}) {
     const id = `tab-${appState.counter++}`;
-    const label = `Video ${appState.counter - 1}`;
+    const label = t('tabStatus.videoTab', { n: appState.counter - 1 });
 
     const tabButton = document.createElement('button');
     tabButton.className = 'tab';
@@ -19,7 +20,7 @@ export function createTabLifecycle({ appState, dom, wireTabEvents }) {
     closeBtn.type = 'button';
     closeBtn.className = 'tab-close';
     closeBtn.textContent = 'x';
-    closeBtn.title = 'Excluir aba';
+    closeBtn.title = t('tabStatus.closeTab');
     closeBtn.addEventListener('click', (event) => {
       event.stopPropagation();
       removeTab(id);
@@ -61,7 +62,7 @@ export function createTabLifecycle({ appState, dom, wireTabEvents }) {
     const tab = appState.tabs.get(id);
     if (!tab) return;
     if (tab.busy || tab.jobState === 'active' || tab.jobState === 'queued') {
-      setStatus(tab, 'Cancele o download antes de excluir esta aba.');
+      setStatus(tab, t('tabStatus.cancelTabFirst'));
       return;
     }
     if (tab.jobId) window.api.queueCancel(tab.jobId).catch(() => {});

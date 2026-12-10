@@ -6,6 +6,7 @@
 
 import { createOverlay } from './overlay.js';
 import { renderPreview } from './media.js';
+import { t } from '../i18n/index.js';
 
 export function createPreviewPlayer({ api }) {
   let modalEl = null;
@@ -49,7 +50,7 @@ export function createPreviewPlayer({ api }) {
     try {
       result = await api.generatePreview({ url, sourceType, quality });
     } catch (err) {
-      result = { ok: false, error: err?.message || 'Erro de comunicação com o processador principal.' };
+      result = { ok: false, error: err?.message || t('preview.commError') };
     }
 
     if (!modalEl) return; // fechado durante a geração

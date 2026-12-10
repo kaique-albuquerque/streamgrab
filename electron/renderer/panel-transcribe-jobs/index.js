@@ -8,7 +8,7 @@
 import { describeJob } from './head.js';
 import { clampPercent } from './details.js';
 import { renderJobItem } from './item.js';
-import { TRANSCRIBE_STATE_LABELS } from '../panel-constants.js';
+import { transcribeStateLabel } from '../panel-constants.js';
 
 export function createJobListRenderer({ onJobAction }) {
   function renderList(jobs) {
@@ -50,7 +50,7 @@ export function createJobListRenderer({ onJobAction }) {
     // podem chegar antes do re-render que traria o status novo.
     const pill = item.querySelector('.job-state');
     if (pill) {
-      pill.textContent = TRANSCRIBE_STATE_LABELS[job.status] || job.status || '';
+      pill.textContent = transcribeStateLabel(job.status) || job.status || '';
       pill.dataset.state = job.status || 'queued';
     }
     return true;

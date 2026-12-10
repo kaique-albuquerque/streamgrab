@@ -19,8 +19,12 @@ export function suggestName(url, index) {
   }
 }
 
+import { t } from '../i18n/index.js';
+
 /** Rótulo da lista de nomes (deixa claro que cada linha é editável). */
-const NAMES_HEADER = '✏️ Nomes dos arquivos — edite cada um antes de enfileirar';
+function namesHeader() {
+  return t('batch.namesHeader');
+}
 
 /** Lê os nomes digitados, na ordem da lista. */
 export function collectNames(container) {
@@ -43,7 +47,7 @@ export function renderNameFields(container, urls, previous = new Map()) {
 
   const header = document.createElement('div');
   header.className = 'batch-names-header';
-  header.textContent = `${NAMES_HEADER} (${urls.length})`;
+  header.textContent = `${namesHeader()} (${urls.length})`;
   container.appendChild(header);
 
   urls.forEach((url, index) => {
@@ -58,7 +62,7 @@ export function renderNameFields(container, urls, previous = new Map()) {
     input.type = 'text';
     input.dataset.batchName = 'true';
     input.value = previous.get(url) ?? suggestName(url, index);
-    input.placeholder = 'nome do arquivo (sem extensão)';
+    input.placeholder = t('batch.namePlaceholder');
     input.title = url;
     input.addEventListener('input', () => previous.set(url, input.value));
 

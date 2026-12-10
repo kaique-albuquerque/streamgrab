@@ -70,9 +70,12 @@ export function createPanelsController({ dom, tabsController }) {
 
     wire('queueRefreshBtn', () => queuePanel.refreshQueuePanel());
     wire('queueTogglePauseBtn', async () => {
-      const btn = document.getElementById('queueTogglePauseBtn');
-      const shouldPause = btn?.textContent.trim() === 'Pausar fila';
-      await window.api.queueSetPaused(shouldPause);
+      // Não compara o texto do botão (traduzido): lê o estado atual da fila.
+      let paused = false;
+      try {
+        paused = Boolean((await window.api.queueList())?.paused);
+      } catch { /* mantém o padrão */ }
+      await window.api.queueSetPaused(!paused);
       queuePanel.refreshQueuePanel();
     });
 
@@ -90,6 +93,15 @@ export function createPanelsController({ dom, tabsController }) {
     historyPanel.refreshHistoryPanel();
     settingsPanel.renderSettingsPanel();
     filesPanel.initializeFilesPanel();
+
+    // Troca imediata de idioma: re-renderiza os painéis a partir do estado
+    // já carregado (sem perder itens nem duplicar listas).
+    document.addEventListener('streamgrab:language-changed', () => {
+      queuePanel.refreshQueuePanel();
+      historyPanel.refreshHistoryPanel();
+      transcribePanel.refreshTranscribePanel();
+      settingsPanel.renderSettingsPanel();
+    });
   }
 
   return {

@@ -5,6 +5,8 @@
  * roda no main process; este painel apenas espelha o progresso.
  */
 
+import { t } from './i18n/index.js';
+
 /** Normaliza o percentual para 0..100. */
 function clampPercent(value) {
   return Math.max(0, Math.min(100, Number(value) || 0));
@@ -40,12 +42,12 @@ export function createConvertPanel({ api, doc } = {}) {
     const inputPath = await apiFn().pickMediaFile();
     if (!inputPath) return;
 
-    hint('Convertendo...');
+    hint(t('convert.converting'));
     setPercent(0);
 
     const res = await apiFn().convertStart({ inputPath });
     if (!res?.ok) {
-      hint(res?.error?.message || 'Falha na conversão.', true);
+      hint(res?.error?.message || t('convert.failed'), true);
       return;
     }
     jobId = res.jobId || jobId;
@@ -65,11 +67,11 @@ export function createConvertPanel({ api, doc } = {}) {
     }
     if (type === 'done') {
       setPercent(100);
-      hint(`Conversão concluída: ${data?.outputPath || ''}`);
+      hint(t('convert.done', { path: data?.outputPath || '' }));
       return;
     }
     if (type === 'error') {
-      hint(data?.error || 'Falha na conversão.', true);
+      hint(data?.error || t('convert.failed'), true);
     }
   }
 

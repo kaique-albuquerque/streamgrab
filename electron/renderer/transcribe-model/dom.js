@@ -4,6 +4,7 @@
 
 import { formatBytes } from '../shared.js';
 import { HINT_ID } from './state.js';
+import { t } from '../i18n/index.js';
 
 export function createHelpers(state) {
   function hint(text, isError = false) {
@@ -14,12 +15,12 @@ export function createHelpers(state) {
   }
 
   function stateText(status) {
-    if (status.model === state.downloadingModel) return 'Baixando...';
-    if (status.installed) return `Instalado (${formatBytes(status.size)})`;
+    if (status.model === state.downloadingModel) return t('models.downloading');
+    if (status.installed) return t('models.installed', { size: formatBytes(status.size) });
     if (status.partialSize > 0) {
-      return `Download incompleto (${formatBytes(status.partialSize)} de ~${formatBytes(status.expectedSize)}) — pode retomar`;
+      return t('models.partial', { size: formatBytes(status.partialSize), expected: formatBytes(status.expectedSize) });
     }
-    return `Não baixado (~${formatBytes(status.expectedSize)})`;
+    return t('models.notDownloadedSize', { size: formatBytes(status.expectedSize) });
   }
 
   function makeBadge(text, kind = '') {
