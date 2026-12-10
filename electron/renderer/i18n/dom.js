@@ -32,6 +32,10 @@ export function applyI18n(root) {
       if (attr && key) el.setAttribute(attr, t(key));
     }
   }
+  // Dropdowns customizados: ressincroniza rótulo/itens com as options traduzidas.
+  for (const select of scope.querySelectorAll('select[data-enhanced="1"]')) {
+    select._customSelectHandle?.sync?.();
+  }
 }
 
 /**

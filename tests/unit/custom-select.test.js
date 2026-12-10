@@ -247,6 +247,24 @@ test('select desabilitado nao abre', () => {
   assert.equal(handle.list.hidden, true);
 });
 
+test('sync() ressincroniza rotulo apos troca de idioma nas options', () => {
+  const doc = makeDoc();
+  const optEn = makeOption('en', 'English', true);
+  const optPt = makeOption('pt', 'Português');
+  const select = makeSelect([optEn, optPt]);
+  const parent = makeEl('div');
+  parent.appendChild(select);
+  doc.body.appendChild(parent);
+
+  const handle = enhanceSelect(select, doc);
+  assert.equal(handle.button.textContent.includes('English'), true);
+
+  // Troca de idioma: applyI18n reescreve o texto das options.
+  optEn.textContent = 'Inglês';
+  handle.sync();
+  assert.equal(handle.button.textContent.includes('Inglês'), true);
+});
+
 test('enhanceAllSelects encontra selects na raiz', () => {
   const doc = makeDoc();
   const s1 = makeSelect([makeOption('a', 'A', true)]);

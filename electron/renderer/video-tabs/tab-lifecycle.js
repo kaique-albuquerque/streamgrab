@@ -3,6 +3,7 @@
 import { refreshResolvedOutput, releaseOutput, setStatus, syncMetrics } from '../shared.js';
 import { collectTabFields, createTabState } from '../video-tab-dom.js';
 import { t } from '../i18n/index.js';
+import { enhanceAllSelects } from '../custom-select.js';
 
 export function createTabLifecycle({ appState, dom, wireTabEvents }) {
   function addTab({ copyFrom } = {}) {
@@ -29,6 +30,8 @@ export function createTabLifecycle({ appState, dom, wireTabEvents }) {
     tabButton.append(title, closeBtn);
 
     const panel = dom.tabTemplate.content.firstElementChild.cloneNode(true);
+    // Selects do clone (faixa de áudio) ganham o dropdown customizado.
+    enhanceAllSelects(panel);
     const fields = collectTabFields(panel);
     fields.outputDir.value = appState.defaultOutputDir;
 
