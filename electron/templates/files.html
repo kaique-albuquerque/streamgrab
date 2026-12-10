@@ -1,65 +1,65 @@
       <section id="view-files" class="view" hidden>
         <div class="view-header card">
           <div>
-            <h2>Arquivos</h2>
-            <p class="hint-line">Baixe qualquer arquivo por URL direta — em partes paralelas quando o servidor aceita Range, com velocidade adaptativa automática.</p>
+            <h2 data-i18n="files.title">Arquivos</h2>
+            <p class="hint-line" data-i18n="files.hint">Baixe qualquer arquivo por URL direta — em partes paralelas quando o servidor aceita Range, com velocidade adaptativa automática.</p>
           </div>
         </div>
 
         <div class="card files-form">
           <label class="prompt">
-            <span class="prompt-title">URL do arquivo:</span>
-            <input id="fileUrl" type="url" placeholder="https://exemplo.com/arquivo.zip" />
+            <span class="prompt-title" data-i18n="files.urlLabel">URL do arquivo:</span>
+            <input id="fileUrl" type="url" placeholder="https://exemplo.com/arquivo.zip" data-i18n-attr="placeholder:files.urlPlaceholder" />
           </label>
           <label class="prompt">
-            <span class="prompt-title">Pasta de saída:</span>
+            <span class="prompt-title" data-i18n="files.outputDirLabel">Pasta de saída:</span>
             <div class="inline-row">
               <input id="fileOutputDir" placeholder="Downloads" />
-              <button id="filePickDirBtn" class="button button-ghost" type="button">Escolher</button>
+              <button id="filePickDirBtn" class="button button-ghost" type="button" data-i18n="common.choose">Escolher</button>
             </div>
           </label>
           <label class="prompt">
-            <span class="prompt-title">Nome do arquivo:</span>
-            <input id="fileName" placeholder="arquivo.bin" />
+            <span class="prompt-title" data-i18n="files.nameLabel">Nome do arquivo:</span>
+            <input id="fileName" placeholder="arquivo.bin" data-i18n-attr="placeholder:files.namePlaceholder" />
           </label>
 
           <label class="prompt">
-            <span class="prompt-title">Modo:</span>
+            <span class="prompt-title" data-i18n="files.modeLabel">Modo:</span>
             <select id="fileMode">
-              <option value="auto" selected>Automático — adapta conexões à velocidade do servidor</option>
-              <option value="manual">Manual — eu escolho conexões e partes</option>
+              <option value="auto" selected data-i18n="files.modeAuto">Automático — adapta conexões à velocidade do servidor</option>
+              <option value="manual" data-i18n="files.modeManual">Manual — eu escolho conexões e partes</option>
             </select>
           </label>
           <div id="fileManualOptions" class="files-manual" hidden>
             <label class="prompt">
-              <span class="prompt-title">Preset:</span>
+              <span class="prompt-title" data-i18n="files.presetLabel">Preset:</span>
               <select id="filePreset">
-                <option value="auto">Auto</option>
-                <option value="conservative">Conservador</option>
-                <option value="aggressive">Agressivo</option>
-                <option value="custom" selected>Personalizado</option>
+                <option value="auto" data-i18n="files.presetAuto">Auto</option>
+                <option value="conservative" data-i18n="files.presetConservative">Conservador</option>
+                <option value="aggressive" data-i18n="files.presetAggressive">Agressivo</option>
+                <option value="custom" selected data-i18n="files.presetCustom">Personalizado</option>
               </select>
             </label>
             <label class="prompt">
-              <span class="prompt-title">Conexões paralelas (1-100):</span>
+              <span class="prompt-title" data-i18n="files.connectionsLabel">Conexões paralelas (1-100):</span>
               <input id="fileConcurrency" type="number" min="1" max="100" value="8" />
             </label>
             <label class="prompt">
-              <span class="prompt-title">Partes/blocos (0 = automático):</span>
+              <span class="prompt-title" data-i18n="files.blocksLabel">Partes/blocos (0 = automático):</span>
               <input id="fileBlockCount" type="number" min="0" value="0" />
             </label>
           </div>
 
           <div class="view-actions files-actions">
-            <button id="fileProbeBtn" class="button button-ghost" type="button">Analisar</button>
-            <button id="fileStartBtn" class="button button-accent" type="button">Baixar</button>
-            <button id="fileCancelBtn" class="button button-ghost" type="button" hidden>Cancelar</button>
+            <button id="fileProbeBtn" class="button button-ghost" type="button" data-i18n="files.probe">Analisar</button>
+            <button id="fileStartBtn" class="button button-accent" type="button" data-i18n="files.start">Baixar</button>
+            <button id="fileCancelBtn" class="button button-ghost" type="button" hidden data-i18n="common.cancel">Cancelar</button>
           </div>
           <p class="hint-line" id="fileStatus" data-field="fileStatus"></p>
         </div>
 
         <div class="card files-plan" id="filePlanInfo" hidden>
-          <h3>Plano detectado</h3>
+          <h3 data-i18n="files.planDetected">Plano detectado</h3>
           <div id="filePlanText" class="files-plan-text"></div>
         </div>
 
@@ -67,7 +67,7 @@
           <div class="files-progress-bar-wrap">
             <div id="fileProgressBar" class="files-progress-bar"></div>
           </div>
-          <p id="fileProgressText" class="files-progress-text">Aguardando download…</p>
+          <p id="fileProgressText" class="files-progress-text" data-i18n="files.waiting">Aguardando download…</p>
           <p id="fileDecisionText" class="hint-line files-decision"></p>
         </div>
       </section>

@@ -1,46 +1,46 @@
       <section id="view-history" class="view" hidden>
         <div class="view-header card">
           <div>
-            <h2>Histórico</h2>
-            <p class="hint-line" id="historySummary">Carregando histórico...</p>
+            <h2 data-i18n="history.title">Histórico</h2>
+            <p class="hint-line" id="historySummary" data-i18n="history.loading">Carregando histórico...</p>
           </div>
           <div class="view-actions">
-            <button id="historyExportCsvBtn" class="button button-ghost" type="button">📤 CSV</button>
-            <button id="historyExportJsonBtn" class="button button-ghost" type="button">📤 JSON</button>
-            <button id="historyClearBtn" class="button button-ghost" type="button">Limpar histórico</button>
-            <button id="historyRefreshBtn" class="button button-ghost" type="button">Atualizar</button>
+            <button id="historyExportCsvBtn" class="button button-ghost" type="button" data-i18n="history.exportCsv">📤 CSV</button>
+            <button id="historyExportJsonBtn" class="button button-ghost" type="button" data-i18n="history.exportJson">📤 JSON</button>
+            <button id="historyClearBtn" class="button button-ghost" type="button" data-i18n="history.clear">Limpar histórico</button>
+            <button id="historyRefreshBtn" class="button button-ghost" type="button" data-i18n="common.refresh">Atualizar</button>
           </div>
         </div>
 
         <div id="historyFilters" class="history-filters card">
           <div class="search-row">
-            <input id="historySearch" class="search-input" type="search" placeholder="🔍 Buscar por título, URL, provedor ou formato..." />
+            <input id="historySearch" class="search-input" type="search" placeholder="🔍 Buscar por título, URL, provedor ou formato..." data-i18n-attr="placeholder:history.searchPlaceholder" />
           </div>
           <div class="filter-row">
             <div class="filter-group" id="historyPeriodGroup">
-              <button class="chip active" data-period="all" type="button">📅 Todas</button>
-              <button class="chip" data-period="24h" type="button">Últimas 24h</button>
-              <button class="chip" data-period="7d" type="button">Última semana</button>
-              <button class="chip" data-period="30d" type="button">Último mês</button>
+              <button class="chip active" data-period="all" type="button" data-i18n="history.periodAll">📅 Todas</button>
+              <button class="chip" data-period="24h" type="button" data-i18n="history.period24h">Últimas 24h</button>
+              <button class="chip" data-period="7d" type="button" data-i18n="history.period7d">Última semana</button>
+              <button class="chip" data-period="30d" type="button" data-i18n="history.period30d">Último mês</button>
             </div>
             <div class="filter-group" id="historyStatusGroup">
-              <button class="chip active" data-status="all" type="button">📄 Todos</button>
-              <button class="chip" data-status="completed" type="button">✅ Concluídos</button>
-              <button class="chip" data-status="failed" type="button">❌ Falhos</button>
-              <button class="chip" data-status="cancelled" type="button">🗑️ Cancelados</button>
+              <button class="chip active" data-status="all" type="button" data-i18n="history.statusAll">📄 Todos</button>
+              <button class="chip" data-status="completed" type="button" data-i18n="history.statusCompleted">✅ Concluídos</button>
+              <button class="chip" data-status="failed" type="button" data-i18n="history.statusFailed">❌ Falhos</button>
+              <button class="chip" data-status="cancelled" type="button" data-i18n="history.statusCancelled">🗑️ Cancelados</button>
             </div>
             <div class="filter-group">
-              <select id="historySort" class="sort-select" aria-label="Ordenar histórico">
-                <option value="date">📅 Mais recentes</option>
-                <option value="title">🔤 Título (A-Z)</option>
-                <option value="size">📦 Tamanho</option>
-                <option value="provider">🌐 Provedor</option>
+              <select id="historySort" class="sort-select" aria-label="Ordenar histórico" data-i18n-attr="aria-label:history.sortLabel">
+                <option value="date" data-i18n="history.sortDate">📅 Mais recentes</option>
+                <option value="title" data-i18n="history.sortTitle">🔤 Título (A-Z)</option>
+                <option value="size" data-i18n="history.sortSize">📦 Tamanho</option>
+                <option value="provider" data-i18n="history.sortProvider">🌐 Provedor</option>
               </select>
-              <button class="chip" id="historyResetFiltersBtn" type="button">✕ Limpar filtros</button>
+              <button class="chip" id="historyResetFiltersBtn" type="button" data-i18n="history.resetFilters">✕ Limpar filtros</button>
             </div>
           </div>
         </div>
 
         <div id="historyList" class="queue-list"></div>
-        <div id="historyEmpty" class="empty-state" hidden>Nenhum download registrado ainda.</div>
+        <div id="historyEmpty" class="empty-state" hidden data-i18n="history.empty">Nenhum download registrado ainda.</div>
       </section>

@@ -13,6 +13,7 @@ import { setupTranscribeEvents } from './renderer/bootstrap/transcribe-events.js
 import { setupTutorial } from './renderer/bootstrap/tutorial.js';
 import { setupHelpFab } from './renderer/bootstrap/help-fab.js';
 import { setupBatchDialog } from './renderer/bootstrap/batch.js';
+import { initI18n } from './renderer/i18n/index.js';
 
 const appState = createAppState();
 const dom = getRendererDom();
@@ -55,6 +56,10 @@ dom.newTabBtn.addEventListener('click', () => tabsController.addTab());
 const tutorialController = setupTutorial({ appState });
 setupHelpFab({ tutorialController });
 setupBatchDialog({ appState, getPanels });
+
+// Resolve o idioma (settings salvo → sistema → en) antes dos templates,
+// para que já nasçam traduzidos; applyI18n roda de novo após cada insert.
+initI18n().catch(() => {});
 
 // Carrega templates HTML e só então inicializa o app
 loadTemplates().then(() => {

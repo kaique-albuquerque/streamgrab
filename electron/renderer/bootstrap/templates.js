@@ -7,6 +7,7 @@
  */
 
 import { resolveIncludes } from '../template-include.js';
+import { applyI18n } from '../i18n/index.js';
 
 export async function loadTemplates() {
   const templates = ['tab', 'queue', 'history', 'transcribe', 'settings', 'files'];
@@ -23,6 +24,8 @@ export async function loadTemplates() {
       } else {
         target.insertAdjacentHTML('beforeend', html);
       }
+      // Traduz o trecho recém-inserido (data-i18n) no idioma já resolvido.
+      applyI18n(document);
     } catch {
       // Silencia erro de fetch (dev mode com file:// pode ter issues)
     }

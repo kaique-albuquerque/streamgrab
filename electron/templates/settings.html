@@ -1,68 +1,76 @@
       <section id="view-settings" class="view" hidden>
         <div class="view-header card">
           <div>
-            <h2>Configurações</h2>
-            <p class="hint-line">Preferências persistidas em settings.json — aplicadas também ao CLI.</p>
+            <h2 data-i18n="settings.title">Configurações</h2>
+            <p class="hint-line" data-i18n="settings.hint">Preferências persistidas em settings.json — aplicadas também ao CLI.</p>
           </div>
           <div class="view-actions">
-            <button id="settingsSaveBtn" class="button button-accent" type="button">Salvar</button>
-            <button id="settingsResetBtn" class="button button-ghost" type="button">Restaurar padrão</button>
+            <button id="settingsSaveBtn" class="button button-accent" type="button" data-i18n="settings.save">Salvar</button>
+            <button id="settingsResetBtn" class="button button-ghost" type="button" data-i18n="settings.reset">Restaurar padrão</button>
           </div>
         </div>
         <div class="card settings-form" id="settingsForm">
           <label class="prompt">
-            <span class="prompt-title">Downloads simultâneos (1-16):</span>
+            <span class="prompt-title" data-i18n="settings.language">Idioma da interface:</span>
+            <select data-setting="language">
+              <option value="pt" data-i18n="settings.languagePt">Português</option>
+              <option value="en" data-i18n="settings.languageEn">English</option>
+              <option value="es" data-i18n="settings.languageEs">Español</option>
+            </select>
+          </label>
+          <label class="prompt">
+            <span class="prompt-title" data-i18n="settings.concurrent">Downloads simultâneos (1-16):</span>
             <input data-setting="maxConcurrentDownloads" type="number" min="1" max="16" />
           </label>
           <label class="prompt">
-            <span class="prompt-title">Pasta padrão de saída (vazio = Downloads):</span>
+            <span class="prompt-title" data-i18n="settings.defaultDir">Pasta padrão de saída (vazio = Downloads):</span>
             <div class="inline-row">
               <input data-setting="defaultDir" placeholder="Downloads" />
-              <button id="settingsPickDirBtn" class="button button-ghost" type="button">Escolher</button>
+              <button id="settingsPickDirBtn" class="button button-ghost" type="button" data-i18n="common.choose">Escolher</button>
             </div>
           </label>
           <label class="toggle">
             <input data-setting="turbo" type="checkbox" />
-            <span>⚡ Turbo — download paralelo por partes</span>
+            <span data-i18n="settings.turbo">⚡ Turbo — download paralelo por partes</span>
           </label>
           <label class="prompt">
-            <span class="prompt-title">Conexões paralelas do Turbo (1-100):</span>
+            <span class="prompt-title" data-i18n="settings.turboChunks">Conexões paralelas do Turbo (1-100):</span>
             <input data-setting="turboChunks" type="number" min="1" max="100" />
           </label>
           <label class="toggle">
             <input data-setting="smartTurbo" type="checkbox" />
-            <span>Smart Turbo — adapta o paralelismo por baseline</span>
+            <span data-i18n="settings.smartTurbo">Smart Turbo — adapta o paralelismo por baseline</span>
           </label>
           <label class="prompt">
-            <span class="prompt-title">Qualidade padrão (Enter = melhor disponível):</span>
+            <span class="prompt-title" data-i18n="settings.defaultQuality">Qualidade padrão (Enter = melhor disponível):</span>
             <input data-setting="defaultQuality" placeholder="best" />
           </label>
           <label class="prompt">
-            <span class="prompt-title">Formato do vídeo:</span>
+            <span class="prompt-title" data-i18n="settings.videoContainer">Formato do vídeo:</span>
             <select data-setting="videoContainer">
-              <option value="mp4">MP4 — compatível com qualquer player</option>
-              <option value="mkv">MKV — permite legenda como faixa selecionável</option>
+              <option value="mp4" data-i18n="settings.containerMp4">MP4 — compatível com qualquer player</option>
+              <option value="mkv" data-i18n="settings.containerMkv">MKV — permite legenda como faixa selecionável</option>
             </select>
-            <span class="hint-line">MKV embute a legenda como faixa no player, sem re-encodar o vídeo.</span>
+            <span class="hint-line" data-i18n="settings.containerHint">MKV embute a legenda como faixa no player, sem re-encodar o vídeo.</span>
           </label>
           <label class="prompt">
-            <span class="prompt-title">Extrair áudio do download (para nuvem):</span>
+            <span class="prompt-title" data-i18n="settings.audioExtract">Extrair áudio do download (para nuvem):</span>
             <select data-setting="audioExtract">
-              <option value="off">desligado</option>
-              <option value="m4a">M4A (recomendado)</option>
-              <option value="mp3">MP3</option>
+              <option value="off" data-i18n="settings.audioOff">desligado</option>
+              <option value="m4a" data-i18n="settings.audioM4a">M4A (recomendado)</option>
+              <option value="mp3" data-i18n="settings.audioMp3">MP3</option>
             </select>
           </label>
           <label class="toggle">
             <input data-setting="notifications" type="checkbox" />
-            <span>Notificações de conclusão</span>
+            <span data-i18n="settings.notifications">Notificações de conclusão</span>
           </label>
           <label class="toggle">
             <input data-setting="clipboardWatch" type="checkbox" />
-            <span>🔗 Detecção automática de URL na clipboard</span>
+            <span data-i18n="settings.clipboardWatch">🔗 Detecção automática de URL na clipboard</span>
           </label>
           <label class="prompt">
-            <span class="prompt-title">Tema:</span>
+            <span class="prompt-title" data-i18n="settings.theme">Tema:</span>
             <select data-setting="theme">
               <option value="system">system</option>
               <option value="light">light</option>
@@ -70,11 +78,11 @@
             </select>
           </label>
           <label class="prompt">
-            <span class="prompt-title">Comando ao concluir (opcional):</span>
-            <input data-setting="onComplete" placeholder="ex.: explorer /select," />
+            <span class="prompt-title" data-i18n="settings.onComplete">Comando ao concluir (opcional):</span>
+            <input data-setting="onComplete" placeholder="ex.: explorer /select," data-i18n-attr="placeholder:settings.onCompletePlaceholder" />
           </label>
           <label class="prompt">
-            <span class="prompt-title">Retenção do histórico em dias (0 = ilimitado):</span>
+            <span class="prompt-title" data-i18n="settings.historyRetention">Retenção do histórico em dias (0 = ilimitado):</span>
             <input data-setting="historyRetentionDays" type="number" min="0" max="3650" />
           </label>
         </div>

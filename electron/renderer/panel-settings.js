@@ -3,6 +3,7 @@
  */
 
 import { applyTheme } from './shared.js';
+import { t, setLanguage } from './i18n/index.js';
 
 export function createSettingsPanel({ dom, onRefreshQueue }) {
   async function renderSettingsPanel() {
@@ -51,21 +52,24 @@ export function createSettingsPanel({ dom, onRefreshQueue }) {
     const partial = collectSettingsForm();
     const res = await window.api.settingsUpdate(partial);
     if (res?.ok) {
-      settingsStatus('Configuracoes salvas.');
+      // Troca imediata do idioma (sem reiniciar): reaplica data-i18n e
+      // dispara streamgrab:language-changed para os painéis re-renderizarem.
+      if (partial.language) await setLanguage(partial.language);
+      settingsStatus(t('settings.saved'));
       if (partial.theme === 'light' || partial.theme === 'dark') {
         localStorage.setItem('vd-theme', partial.theme);
         applyTheme(partial.theme, dom.themeLabel);
       }
       onRefreshQueue?.();
     } else {
-      settingsStatus(res?.error || 'Falha ao salvar.', false);
+      settingsStatus(res?.error || t('settings.saveFailed'), false);
     }
   }
 
   async function resetSettings() {
     await window.api.settingsReset();
     await renderSettingsPanel();
-    settingsStatus('Configuracoes restauradas para o padrao.');
+    settingsStatus(t('settings.resetDone'));
   }
 
   async function pickDir() {
