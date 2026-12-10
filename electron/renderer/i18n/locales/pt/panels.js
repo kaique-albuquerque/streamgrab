@@ -116,8 +116,6 @@ export const pt_panels = {
   'settings.notifications': 'Notificações de conclusão',
   'settings.clipboardWatch': '🔗 Detecção automática de URL na clipboard',
   'settings.theme': 'Tema:',
-  'settings.onComplete': 'Comando ao concluir (opcional):',
-  'settings.onCompletePlaceholder': 'ex.: explorer /select,',
   'settings.historyRetention': 'Retenção do histórico em dias (0 = ilimitado):',
   'settings.saved': 'Configuracoes salvas.',
   'settings.saveFailed': 'Falha ao salvar.',

@@ -116,8 +116,6 @@ export const es_panels = {
   'settings.notifications': 'Notificaciones de finalización',
   'settings.clipboardWatch': '🔗 Detección automática de URL en el portapapeles',
   'settings.theme': 'Tema:',
-  'settings.onComplete': 'Comando al finalizar (opcional):',
-  'settings.onCompletePlaceholder': 'ej.: explorer /select,',
   'settings.historyRetention': 'Retención del historial en días (0 = ilimitado):',
   'settings.saved': 'Configuración guardada.',
   'settings.saveFailed': 'Fallo al guardar.',

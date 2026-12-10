@@ -18,7 +18,6 @@ const SETTINGS_KEYS = new Set([
   'audioExtract',
   'notifications',
   'theme',
-  'onComplete',
   'historyRetentionDays',
   'clipboardWatch',
   'tutorialCompleted',

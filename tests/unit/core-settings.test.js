@@ -25,7 +25,6 @@ test('DEFAULT_SETTINGS tem as chaves do plano (seção 22 + P6.2 + SPEC-01/02 + 
     'historyRetentionDays',
     'maxConcurrentDownloads',
     'notifications',
-    'onComplete',
     'smartTurbo',
     'theme',
     'transcribe',

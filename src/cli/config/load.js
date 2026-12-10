@@ -86,7 +86,6 @@ export function mergeConfigWithSettings({ projectRoot, io = { log() {} }, settin
   merged.defaultQuality = st.defaultQuality;
   merged.audio = st.audio;
   merged.notifications = st.notifications;
-  merged.onComplete = st.onComplete;
   merged.historyRetentionDays = st.historyRetentionDays;
   merged.settings = settings;
   merged.defaults = { ...DEFAULT_SETTINGS };

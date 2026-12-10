@@ -23,7 +23,6 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // não escolheu → o Electron resolve pelo idioma do sistema (fallback en).
   // Se entrasse aqui como 'en', o merge do storage gravaria esse default no
   // arquivo e ele seria confundido com escolha explícita do usuário.
-  onComplete: '',
   historyRetentionDays: 0,
   // SPEC-09: Transcrição de vídeo
   transcribe: false,
@@ -54,7 +53,6 @@ export const SCHEMA = {
   tutorialCompleted: { type: 'boolean', clamp: null },
   theme: { type: 'string', clamp: null },
   language: { type: 'string', clamp: null },
-  onComplete: { type: 'string', clamp: null },
   historyRetentionDays: { type: 'number', clamp: [0, 3650] },
   // SPEC-09: Transcrição de vídeo
   transcribe: { type: 'boolean', clamp: null },
