@@ -1,0 +1,49 @@
+/* styles-toggle.css — switch deslizante sobre checkbox nativo (custom-toggle.js) */
+
+/* O checkbox vira apenas a fonte de verdade (checked/change), sem visual. */
+.custom-toggle-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+.custom-toggle {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel-2);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.custom-toggle:hover { border-color: var(--accent); }
+
+.custom-toggle:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(114, 241, 184, 0.18);
+}
+
+.custom-toggle.is-on {
+  background: linear-gradient(135deg, var(--accent), #9bfccf);
+  border-color: var(--accent);
+}
+
+.custom-toggle.is-disabled { opacity: 0.45; cursor: not-allowed; }
+
+.custom-toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--muted);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease, background 0.18s ease;
+}
+
+.custom-toggle.is-on .custom-toggle-knob {
+  transform: translateX(20px);
+  background: #ffffff;
+}

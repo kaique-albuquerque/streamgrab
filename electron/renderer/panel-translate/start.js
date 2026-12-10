@@ -2,7 +2,8 @@
  * Ações do card de tradução: enfileirar e baixar modelo.
  */
 
-import { TRANSLATE_STATE_LABELS } from '../panel-constants.js';
+import { translateStateLabel } from '../panel-constants.js';
+import { t } from '../i18n/index.js';
 
 /** Cria as ações do painel de tradução. */
 export function createTranslateActions({ api, doc, jobs, renderList }) {
@@ -19,10 +20,10 @@ export function createTranslateActions({ api, doc, jobs, renderList }) {
     const srtPath = await api().pickSubtitleFile();
     if (!srtPath) return;
 
-    hint('Enfileirando tradução...');
+    hint(t('translate.enqueuing'));
     const res = await api().translateStart({ srtPath, model, targetLang: 'pt' });
     if (!res?.ok) {
-      hint(res?.error?.message || 'Falha ao iniciar a tradução.', true);
+      hint(res?.error?.message || t('translate.startFailed'), true);
       return;
     }
     hint('');
@@ -32,10 +33,10 @@ export function createTranslateActions({ api, doc, jobs, renderList }) {
 
   async function downloadModel() {
     const model = doc.getElementById('translateModelSelect')?.value || 'qwen3-4b';
-    hint(`Baixando "${model}"...`);
+    hint(t('translate.downloadingModel', { model }));
     const res = await api().translateModelDownload({ model });
-    if (res?.cancelled) hint('Download cancelado. O progresso parcial foi mantido.');
-    else if (!res?.ok) hint(res?.error?.message || 'Falha no download do modelo.', true);
+    if (res?.cancelled) hint(t('translate.downloadCancelled'));
+    else if (!res?.ok) hint(res?.error?.message || t('translate.downloadFailed'), true);
     else hint('');
   }
 
@@ -43,11 +44,11 @@ export function createTranslateActions({ api, doc, jobs, renderList }) {
     const model = doc.getElementById('translateModelSelect')?.value || 'qwen3-4b';
     const res = await api().translateModelDelete({ model });
     if (!res?.ok) {
-      hint(res?.error?.message || 'Falha ao excluir o modelo.', true);
+      hint(res?.error?.message || t('translate.deleteFailed'), true);
       return;
     }
-    hint(`Modelo "${model}" excluído.`);
+    hint(t('translate.modelDeleted', { model }));
   }
 
-  return { start, downloadModel, deleteModel, hint, labels: TRANSLATE_STATE_LABELS };
+  return { start, downloadModel, deleteModel, hint, labels: { state: translateStateLabel } };
 }

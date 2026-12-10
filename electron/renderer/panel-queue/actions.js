@@ -3,6 +3,7 @@
  */
 
 import { ACTIVE_STATES } from '../panel-constants.js';
+import { t } from '../i18n/index.js';
 
 /** Monta a barra de ações conforme o estado do job. */
 export function renderQueueActions({ job, state, terminal, refresh }) {
@@ -22,22 +23,22 @@ export function renderQueueActions({ job, state, terminal, refresh }) {
   };
 
   if (state === 'queued') {
-    act('Cancelar', () => window.api.queueCancel(job.id));
+    act(t('common.cancel'), () => window.api.queueCancel(job.id));
   } else if (ACTIVE_STATES.has(state)) {
-    act('Pausar', () => window.api.queuePause(job.id));
-    act('Cancelar', () => window.api.queueCancel(job.id));
+    act(t('queue.pauseAction'), () => window.api.queuePause(job.id));
+    act(t('common.cancel'), () => window.api.queueCancel(job.id));
   } else if (state === 'paused') {
-    act('Retomar', () => window.api.queueResume(job.id));
-    act('Cancelar', () => window.api.queueCancel(job.id));
+    act(t('queue.resumeAction'), () => window.api.queueResume(job.id));
+    act(t('common.cancel'), () => window.api.queueCancel(job.id));
   } else if (terminal) {
     if (state === 'completed' && job.meta?.output) {
-      act('Abrir arquivo', () => window.api.openFile({ filePath: job.meta.output }));
-      act('Mostrar na pasta', () => window.api.showInFolder({ filePath: job.meta.output }));
+      act(t('common.openFile'), () => window.api.openFile({ filePath: job.meta.output }));
+      act(t('common.showInFolder'), () => window.api.showInFolder({ filePath: job.meta.output }));
     }
     if (state === 'failed' || state === 'cancelled') {
-      act('Tentar novamente', () => window.api.queueRetry(job.id));
+      act(t('queue.retryAction'), () => window.api.queueRetry(job.id));
     }
-    act('Remover', () => window.api.queueRemove(job.id));
+    act(t('common.remove'), () => window.api.queueRemove(job.id));
   }
 
   return actions;

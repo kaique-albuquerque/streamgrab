@@ -3,7 +3,7 @@
 import { chooseVariant, describeSourceType } from '../../cli/ui.js';
 import { sourceLooksLikeYouTubeWatch } from '../../cli/context.js';
 
-export async function analyzeAdapterSource({ url, headers, adapter, sourceType, forceYouTube, answerFn, safeIo, core }) {
+export async function analyzeAdapterSource({ url, headers, adapter, sourceType, forceYouTube, answerFn, safeIo, core, defaultQuality = 'best' }) {
   safeIo.onState?.({ state: 'analyzing' });
   safeIo.log(`\nAnalisando ${describeSourceType(sourceType)}...`);
   try {
@@ -20,7 +20,7 @@ export async function analyzeAdapterSource({ url, headers, adapter, sourceType, 
     if (info.adaptiveVideoFormats?.length && info.adaptiveAudioFormats?.length) {
       safeIo.log(`Formatos adaptativos disponiveis: ${info.adaptiveVideoFormats.length} videos + ${info.adaptiveAudioFormats.length} audios`);
     }
-    const chosen = await chooseVariant(answerFn, safeIo, info.variants, '');
+    const chosen = await chooseVariant(answerFn, safeIo, info.variants, '', defaultQuality);
     if (!chosen) {
       safeIo.log('\nCancelado.');
       return { earlyReturn: { code: 0, ok: false, cancelled: true } };

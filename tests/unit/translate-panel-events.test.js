@@ -4,8 +4,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { TRANSLATE_STATE_LABELS, TRANSLATE_STAGE_LABELS } from '../../electron/renderer/panel-constants.js';
+import { translateStateLabel, translateStageLabel } from '../../electron/renderer/panel-constants.js';
 import { createTranslatePanel } from '../../electron/renderer/panel-translate.js';
+import { setCurrentLanguage } from '../../electron/renderer/i18n/index.js';
+
+// Os rótulos esperados abaixo estão em PT-BR (comportamento histórico).
+setCurrentLanguage('pt');
 
 /** Elemento fake com o mínimo de DOM necessário (children, querySelector, eventos). */
 function makeEl(tag = 'div') {
@@ -106,12 +110,12 @@ function fakeApi() {
 }
 
 test('stage shortening tem rotulo proprio', () => {
-  assert.equal(TRANSLATE_STAGE_LABELS.shortening, 'Encurtando legendas');
+  assert.equal(translateStageLabel('shortening'), 'Encurtando legendas');
 });
 
 test('estados de traducao tem rotulos proprios', () => {
-  assert.equal(TRANSLATE_STATE_LABELS.running, 'Traduzindo');
-  assert.equal(TRANSLATE_STATE_LABELS.done, 'Traduzido');
+  assert.equal(translateStateLabel('running'), 'Traduzindo');
+  assert.equal(translateStateLabel('done'), 'Traduzido');
 });
 
 test('evento progress atualiza percentual do job', () => {

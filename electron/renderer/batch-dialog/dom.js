@@ -1,3 +1,5 @@
+import { t } from '../i18n/index.js';
+
 export function truncate(text, max) {
   const s = String(text || '');
   if (s.length <= max) return s;
@@ -20,10 +22,10 @@ export function appendProgress(container, data) {
 
   const icon = data.status === 'enqueued' ? '✅' : data.status === 'error' ? '❌' : '⏳';
   const label = data.status === 'analyzing'
-    ? 'analisando...'
+    ? t('batch.analyzing')
     : data.status === 'enqueued'
       ? `Fila #${data.jobId || '?'}`
-      : data.error || 'erro';
+      : data.error || t('batch.errorFallback');
 
   row.innerHTML = `
     <span class="batch-progress-icon">${icon}</span>

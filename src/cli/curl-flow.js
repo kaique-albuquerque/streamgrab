@@ -39,7 +39,7 @@ export async function runCurlDownloadFlow(ctx, { ask, url, output, headers }) {
   const info = parsePlaylistText(masterText, masterFinal || workingUrl);
   let targetUrl = workingUrl;
   if (info.kind === 'master' && info.variants.length > 0) {
-    const chosen = await chooseVariant(ask, ctx.io, info.variants, info.baseUrl || workingUrl);
+    const chosen = await chooseVariant(ask, ctx.io, info.variants, info.baseUrl || workingUrl, ctx.defaultQuality || 'best');
     if (!chosen) return { ok: false, error: 'cancelado' };
     targetUrl = chosen;
     ctx.io.log(`Variant escolhida: ${maskUrl(targetUrl)}`);

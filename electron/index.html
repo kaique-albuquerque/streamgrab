@@ -32,36 +32,40 @@
     <link rel="stylesheet" href="./styles-transcribe.css" />
     <link rel="stylesheet" href="./styles-transcribe-progress.css" />
     <link rel="stylesheet" href="./styles-files.css" />
+    <link rel="stylesheet" href="./styles-select.css" />
+    <link rel="stylesheet" href="./styles-number.css" />
+    <link rel="stylesheet" href="./styles-toast.css" />
+    <link rel="stylesheet" href="./styles-home.css" />
+    <link rel="stylesheet" href="./styles-fields.css" />
+    <link rel="stylesheet" href="./styles-toggle.css" />
   </head>
   <body>
     <div class="shell" role="main" aria-label="StreamGrab">
       <header class="topbar">
         <div class="brand">
-          <div class="ascii-box">
-            <pre>==============================================
-   StreamGrab - HLS / DASH / YouTube /
-   Redes sociais via FFmpeg + curl-impersonate
-==============================================</pre>
+          <div class="brand-mark">
+            <span class="brand-logo" aria-hidden="true">▶</span>
+            <span class="brand-name">StreamGrab</span>
           </div>
-          <p class="subtitle">Interface espelhando o fluxo do CLI, com as mesmas etapas e mensagens principais.</p>
+          <p class="subtitle" data-i18n="app.tagline">Baixe vídeos de qualquer site — cole a URL e pronto.</p>
         </div>
         <div class="topbar-actions">
           <nav class="view-nav">
-            <button id="viewVideosBtn" class="button button-ghost view-btn active" type="button">Vídeos</button>
-            <button id="viewFilesBtn" class="button button-ghost view-btn" type="button">Arquivos</button>
+            <button id="viewVideosBtn" class="button button-ghost view-btn active" type="button" data-i18n="nav.videos">Vídeos</button>
+            <button id="viewFilesBtn" class="button button-ghost view-btn" type="button" data-i18n="nav.files">Arquivos</button>
             <button id="viewQueueBtn" class="button button-ghost view-btn" type="button">
-              Fila <span id="queueBadge" class="badge" hidden>0</span>
+              <span data-i18n="nav.queue">Fila</span> <span id="queueBadge" class="badge" hidden>0</span>
             </button>
-            <button id="viewHistoryBtn" class="button button-ghost view-btn" type="button">Histórico</button>
-            <button id="viewTranscribeBtn" class="button button-ghost view-btn" type="button">Transcrever</button>
-            <button id="viewSettingsBtn" class="button button-ghost view-btn" type="button">Configurações</button>
+            <button id="viewHistoryBtn" class="button button-ghost view-btn" type="button" data-i18n="nav.history">Histórico</button>
+            <button id="viewTranscribeBtn" class="button button-ghost view-btn" type="button" data-i18n="nav.transcribe">Transcrever</button>
+            <button id="viewSettingsBtn" class="button button-ghost view-btn" type="button" data-i18n="nav.settings">Configurações</button>
           </nav>
           <label class="theme-toggle" for="themeToggle">
             <input id="themeToggle" type="checkbox" />
-            <span data-theme-label>Modo escuro</span>
+            <span data-theme-label data-i18n="theme.dark">Modo escuro</span>
           </label>
-          <button id="batchBtn" class="button button-ghost">📦 Download em lote</button>
-          <button id="newTabBtn" class="button button-ghost">+ Nova aba</button>
+          <button id="batchBtn" class="button button-ghost" data-i18n="nav.batch">📦 Download em lote</button>
+          <button id="newTabBtn" class="button button-ghost" data-i18n="nav.newTab">+ Nova aba</button>
         </div>
       </header>
 

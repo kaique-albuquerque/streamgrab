@@ -48,6 +48,7 @@ export async function runCliSession({
     projectRoot,
     io: { log: (...parts) => safeIo.log(...parts) },
   });
+  ctx.defaultQuality = mergedConfig.defaultQuality || 'best';
   const core = createStreamGrabCore({ settings: mergedConfig.settings });
 
   if (argv.includes('--help') || argv.includes('-h')) {
@@ -76,6 +77,7 @@ export async function runCliSession({
     forceYouTube: flags.forceYouTube,
     useCurlFlag,
     legacyFlow: flags.legacyFlow,
+    defaultQuality: mergedConfig.defaultQuality || 'best',
   });
   if (source.earlyReturn) return source.earlyReturn;
   ({ headers, useCurlFlag } = source);

@@ -5,8 +5,11 @@
 import { isSafeAbsolutePath } from '../security-primitives.js';
 import { isKnownModel } from '../../src/transcribe/model-manager.js';
 import { isKnownTranslateModel } from '../../src/translate/model-manager.js';
+import { isDefaultQuality } from '../../src/core/settings/default-quality.js';
+import { isSupportedLanguage, normalizeLanguageCode } from '../../src/core/settings/language.js';
 
 const SETTINGS_KEYS = new Set([
+  'language',
   'defaultDir',
   'maxConcurrentDownloads',
   'turbo',
@@ -18,7 +21,6 @@ const SETTINGS_KEYS = new Set([
   'audioExtract',
   'notifications',
   'theme',
-  'onComplete',
   'historyRetentionDays',
   'clipboardWatch',
   'tutorialCompleted',
@@ -46,13 +48,15 @@ export function validateSettingsPayload(payload = {}) {
       if (dir && !isSafeAbsolutePath(dir)) return null;
       clean[key] = dir;
     } else if (key === 'maxConcurrentDownloads') {
-      if (!isIntInRange(value, 1, 32)) return null;
+      if (!isIntInRange(value, 1, 16)) continue;
       clean[key] = value;
     } else if (key === 'historyRetentionDays') {
-      if (!isIntInRange(value, 0, 3650)) return null;
+      if (!isIntInRange(value, 0, 3650)) continue;
       clean[key] = value;
     } else if (key === 'turboChunks') {
-      if (!isIntInRange(value, 1, 64)) return null;
+      // Teto real do engine (normalizeTurboChunks): 1-32, igual ao slider e
+      // ao schema. Fora da faixa ignora a chave sem rejeitar o payload.
+      if (!isIntInRange(value, 1, 32)) continue;
       clean[key] = value;
     } else if (key === 'audioExtract') {
       const mode = typeof value === 'string' ? value.trim().toLowerCase() : '';
@@ -84,6 +88,15 @@ export function validateSettingsPayload(payload = {}) {
       clean[key] = model;
     } else if (key === 'translateCharsPerSecond') {
       if (!isIntInRange(value, 10, 40)) return null;
+      clean[key] = value;
+    } else if (key === 'language') {
+      if (!isSupportedLanguage(value)) return null;
+      clean[key] = normalizeLanguageCode(value);
+    } else if (key === 'defaultQuality') {
+      // Vazio = arquivo antigo do campo livre: ignora a chave em vez de
+      // rejeitar o payload inteiro (o select assume 'best' ao renderizar).
+      if (value === '') continue;
+      if (!isDefaultQuality(value)) return null;
       clean[key] = value;
     } else if (key === 'transcribeLang') {
       const lang = typeof value === 'string' ? value.trim().toLowerCase() : '';

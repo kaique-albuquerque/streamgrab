@@ -5,6 +5,8 @@
  * para analisar, preencher o campo ou ignorar.
  */
 
+import { t } from './i18n/index.js';
+
 export function createClipboardToast() {
   let toastEl = null;
   let autoDismissTimer = null;
@@ -13,15 +15,16 @@ export function createClipboardToast() {
     youtube: 'YouTube',
     hls: 'HLS',
     dash: 'DASH',
-    direct: 'Arquivo direto',
-    social: 'Rede social',
+    direct: () => t('clipboard.source.direct'),
+    social: () => t('clipboard.source.social'),
   };
 
   function show({ url, sourceType, onAnalyze, onFillOnly }) {
     // Remove toast anterior se existir
     dismiss();
 
-    const label = SOURCE_LABELS[sourceType] || sourceType;
+    const rawLabel = SOURCE_LABELS[sourceType];
+    const label = typeof rawLabel === 'function' ? rawLabel() : rawLabel || sourceType;
 
     toastEl = document.createElement('div');
     toastEl.className = 'clipboard-toast';
@@ -30,14 +33,14 @@ export function createClipboardToast() {
       <div class="toast-content">
         <span class="toast-icon">🔗</span>
         <div class="toast-text">
-          <strong>URL de ${label} detectada!</strong>
+          <strong>${escapeHtml(t('clipboard.detected', { label }))}</strong>
           <span class="toast-url">${escapeHtml(truncateUrl(url, 60))}</span>
         </div>
       </div>
       <div class="toast-actions">
-        <button class="button button-accent" data-action="analyze" type="button">Analisar</button>
-        <button class="button button-primary" data-action="fill" type="button">Preencher campo</button>
-        <button class="button button-ghost" data-action="ignore" type="button">Ignorar</button>
+        <button class="button button-accent" data-action="analyze" type="button">${escapeHtml(t('clipboard.analyze'))}</button>
+        <button class="button button-primary" data-action="fill" type="button">${escapeHtml(t('clipboard.fill'))}</button>
+        <button class="button button-ghost" data-action="ignore" type="button">${escapeHtml(t('clipboard.ignore'))}</button>
       </div>
     `;
 

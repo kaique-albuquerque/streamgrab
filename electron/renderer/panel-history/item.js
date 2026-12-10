@@ -3,7 +3,8 @@
  */
 
 import { formatBytes, formatDate } from '../shared.js';
-import { QUEUE_STATE_LABELS } from '../panel-constants.js';
+import { queueStateLabel } from '../panel-constants.js';
+import { t } from '../i18n/index.js';
 
 export function renderHistoryItem(entry, { onRefresh, onRefreshBoth }) {
   const item = document.createElement('div');
@@ -23,7 +24,7 @@ export function renderHistoryItem(entry, { onRefresh, onRefreshBoth }) {
   const statePill = document.createElement('span');
   statePill.className = 'job-state';
   statePill.dataset.state = entry.status || 'completed';
-  statePill.textContent = QUEUE_STATE_LABELS[entry.status] || entry.status || 'Concluido';
+  statePill.textContent = queueStateLabel(entry.status) || entry.status || queueStateLabel('completed');
   head.append(titleWrap, statePill);
   item.appendChild(head);
 
@@ -54,11 +55,11 @@ export function renderHistoryItem(entry, { onRefresh, onRefreshBoth }) {
   };
 
   if (entry.destination) {
-    act('Abrir arquivo', () => window.api.openFile({ filePath: entry.destination }));
-    act('Mostrar na pasta', () => window.api.showInFolder({ filePath: entry.destination }));
+    act(t('common.openFile'), () => window.api.openFile({ filePath: entry.destination }));
+    act(t('common.showInFolder'), () => window.api.showInFolder({ filePath: entry.destination }));
   }
-  act('Baixar de novo', () => window.api.historyRedownload(entry.id));
-  act('Remover', () => window.api.historyRemove(entry.id));
+  act(t('history.redownload'), () => window.api.historyRedownload(entry.id));
+  act(t('common.remove'), () => window.api.historyRemove(entry.id));
   item.appendChild(actions);
   return item;
 }

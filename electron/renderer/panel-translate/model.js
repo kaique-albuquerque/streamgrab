@@ -2,6 +2,8 @@
  * Seção de modelos do painel de tradução.
  */
 
+import { t } from '../i18n/index.js';
+
 /** Cria a seção de modelos (select + botão de download). */
 export function createTranslateModelSection({ api, doc }) {
   // Aceita tanto a função `() => window.api` quanto o objeto direto.
@@ -16,7 +18,7 @@ export function createTranslateModelSection({ api, doc }) {
     for (const status of models.values()) {
       const option = doc.createElement('option');
       option.value = status.model;
-      option.textContent = status.installed ? status.label : `${status.label} — não baixado`;
+      option.textContent = status.installed ? status.label : t('models.notDownloadedSuffix', { label: status.label });
       select.appendChild(option);
     }
     select.value = models.has(defaultModel) ? defaultModel : [...models.keys()][0] || '';

@@ -51,10 +51,22 @@ export function collectTabFields(panel) {
     subtitleCheckboxes: panel.querySelector('[data-field="subtitleCheckboxes"]'),
     embedSubs: panel.querySelector('[data-field="embedSubs"]'),
     noTracksMessage: panel.querySelector('[data-field="noTracksMessage"]'),
+    welcome: panel.querySelector('[data-field="welcome"]'),
+    qualitiesCard: panel.querySelector('[data-field="qualitiesCard"]'),
+    logDetails: panel.querySelector('[data-field="logDetails"]'),
   };
 }
 
-export function createTabState({ id, tabButton, closeBtn, panel, fields }) {
+/** Boas-vindas visível só com a aba vazia (sem URL digitada e sem análise). */
+export function syncWelcome(state) {
+  const welcome = state?.fields?.welcome;
+  if (!welcome) return;
+  const hasUrl = Boolean(state.fields.url?.value?.trim());
+  const hasAnalysis = Boolean(state.media) || (state.qualities?.length || 0) > 0;
+  welcome.hidden = hasUrl || hasAnalysis;
+}
+
+export function createTabState({ id, tabButton, closeBtn, panel, fields, videoContainer = 'mp4' }) {
   return {
     id,
     taskId: id,
@@ -62,6 +74,7 @@ export function createTabState({ id, tabButton, closeBtn, panel, fields }) {
     closeBtn,
     panel,
     fields,
+    videoContainer,
     selectedQuality: null,
     selectedVariantUri: '',
     qualities: [],
@@ -81,7 +94,7 @@ export function createTabState({ id, tabButton, closeBtn, panel, fields }) {
       speed: 'N/A',
     },
     steps: Object.fromEntries(
-      [...panel.querySelectorAll('[data-step]')].map((node) => [node.dataset.step, node])
+      [...panel.querySelectorAll('[data-stepper]')].map((node) => [node.dataset.stepper, node])
     ),
   };
 }

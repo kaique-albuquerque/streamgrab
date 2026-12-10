@@ -1,5 +1,7 @@
 /** Formatadores de valores exibidos na UI. */
 
+import { t, getLocaleTagForCurrent } from '../i18n/index.js';
+
 export function formatBytes(bytes) {
   const n = Number(bytes);
   if (!Number.isFinite(n) || n <= 0) return '0 B';
@@ -29,15 +31,17 @@ export function formatDate(iso) {
   try {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return String(iso);
-    const pad = (n) => String(n).padStart(2, '0');
-    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    return new Intl.DateTimeFormat(getLocaleTagForCurrent(), {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    }).format(d);
   } catch {
     return String(iso);
   }
 }
 
 export function formatUiError(error) {
-  if (!error) return 'erro desconhecido';
+  if (!error) return t('common.unknownError');
   if (typeof error === 'string') return error;
   if (typeof error?.message === 'string' && error.message.trim()) return error.message.trim();
   return String(error);

@@ -2,6 +2,17 @@
  * Tutorial — Modais auxiliares (URL Help e Quick Tips).
  */
 
+import { t } from './i18n/index.js';
+
+function esc(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function showUrlHelp() {
   const modal = document.createElement('div');
   modal.className = 'tour-modal-overlay';
@@ -12,25 +23,19 @@ export function showUrlHelp() {
   modal.innerHTML = `
     <div class="tour-modal">
       <div class="tour-modal-header">
-        <h2>❓ Como obter a URL do vídeo</h2>
+        <h2>${esc(t('tutorial.urlHelpTitle'))}</h2>
         <button class="button button-ghost tour-modal-close" type="button">✕</button>
       </div>
       <div class="tour-modal-body">
         <ol class="tour-steps-list">
-          <li><strong>Abra o vídeo</strong> no navegador e <strong>dê play</strong> para garantir que está carregando.</li>
-          <li>Pressione <kbd>F12</kbd> para abrir o <strong>DevTools</strong> (ferramentas do desenvolvedor).</li>
-          <li>Vá na aba <strong>Network</strong> (Rede).</li>
-          <li>Digite <kbd>m3u8</kbd> no filtro (ou <kbd>media</kbd> — varia por plataforma).</li>
-          <li>Clique no request que aparece na lista.</li>
-          <li>Clique com o <strong>botão direito</strong> → <strong>Copy</strong> → <strong>Copy Request URL</strong>.</li>
-          <li><strong>Cole a URL</strong> no StreamGrab e clique em <strong>Analisar</strong>.</li>
+          ${t('tutorial.urlHelpBody')}
         </ol>
         <div class="tour-modal-tip">
-          💡 Dica: para YouTube, Instagram, Facebook e TikTok, basta copiar o link do vídeo da barra de endereços!
+          ${esc(t('tutorial.urlHelpTip'))}
         </div>
       </div>
       <div class="tour-modal-footer">
-        <button class="button button-accent tour-modal-close-btn" type="button">Entendi!</button>
+        <button class="button button-accent tour-modal-close-btn" type="button">${esc(t('tutorial.gotIt'))}</button>
       </div>
     </div>
   `;
@@ -50,21 +55,16 @@ export function showQuickTips() {
   modal.innerHTML = `
     <div class="tour-modal">
       <div class="tour-modal-header">
-        <h2>💡 Dicas rápidas</h2>
+        <h2>${esc(t('tutorial.tipsTitle'))}</h2>
         <button class="button button-ghost tour-modal-close" type="button">✕</button>
       </div>
       <div class="tour-modal-body">
         <ul class="tour-tips">
-          <li>🚀 Use o <strong>modo Turbo</strong> para downloads mais rápidos em arquivos diretos e YouTube.</li>
-          <li>📋 Ative a <strong>detecção automática de URL</strong> nas Configurações.</li>
-          <li>📦 Use <strong>Download em lote</strong> para baixar vários vídeos de uma vez.</li>
-          <li>⏸️ Downloads em andamento podem ser <strong>pausados e retomados</strong> na aba Fila.</li>
-          <li>🔍 Use a <strong>busca no Histórico</strong> para encontrar downloads antigos.</li>
-          <li>📤 <strong>Exporte seu histórico</strong> em CSV ou JSON para backup.</li>
+          ${t('tutorial.tipsBody')}
         </ul>
       </div>
       <div class="tour-modal-footer">
-        <button class="button button-accent tour-modal-close-btn" type="button">Legal!</button>
+        <button class="button button-accent tour-modal-close-btn" type="button">${esc(t('tutorial.nice'))}</button>
       </div>
     </div>
   `;

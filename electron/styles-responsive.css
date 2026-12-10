@@ -21,16 +21,6 @@
   }
 }
 
-@media (max-width: 1120px) {
-  .panel.active {
-    grid-template-columns: 1fr;
-  }
-
-  .sidebar {
-    position: static;
-  }
-}
-
 @media (max-width: 820px) {
   .grid2,
   .stats {

@@ -19,7 +19,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
   clipboardWatch: true,
   tutorialCompleted: false, // SPEC-02: tour interativo na primeira execução
   theme: 'system',
-  onComplete: '',
+  // language NÃO tem default materializado: sem valor salvo = usuário ainda
+  // não escolheu → o Electron resolve pelo idioma do sistema (fallback en).
+  // Se entrasse aqui como 'en', o merge do storage gravaria esse default no
+  // arquivo e ele seria confundido com escolha explícita do usuário.
   historyRetentionDays: 0,
   // SPEC-09: Transcrição de vídeo
   transcribe: false,
@@ -39,7 +42,7 @@ export const SCHEMA = {
   defaultDir: { type: 'string', clamp: null },
   maxConcurrentDownloads: { type: 'number', clamp: [1, 16] },
   turbo: { type: 'boolean', clamp: null },
-  turboChunks: { type: 'number', clamp: [1, 100] },
+  turboChunks: { type: 'number', clamp: [1, 32] },
   smartTurbo: { type: 'json', clamp: null },
   defaultQuality: { type: 'string', clamp: null },
   videoContainer: { type: 'string', clamp: null },
@@ -49,7 +52,7 @@ export const SCHEMA = {
   clipboardWatch: { type: 'boolean', clamp: null },
   tutorialCompleted: { type: 'boolean', clamp: null },
   theme: { type: 'string', clamp: null },
-  onComplete: { type: 'string', clamp: null },
+  language: { type: 'string', clamp: null },
   historyRetentionDays: { type: 'number', clamp: [0, 3650] },
   // SPEC-09: Transcrição de vídeo
   transcribe: { type: 'boolean', clamp: null },

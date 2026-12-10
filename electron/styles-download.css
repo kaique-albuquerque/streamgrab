@@ -22,9 +22,7 @@
 }
 
 body[data-theme="light"] .quality,
-body[data-theme="light"] .stat,
-body[data-theme="light"] .meta-card,
-body[data-theme="light"] .step {
+body[data-theme="light"] .stat {
   background: rgba(16, 32, 51, 0.03);
 }
 

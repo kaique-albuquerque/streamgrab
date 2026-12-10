@@ -8,7 +8,7 @@ import { formatKbps, maskUrl } from '../../utils.js';
  * Analisa a playlist HLS e escolhe a variante. Pode ativar o modo
  * curl-impersonate (retorna o flag atualizado).
  */
-export async function analyzeHlsSource({ url, headers, answerFn, safeIo, useCurlFlag, legacyFlow }) {
+export async function analyzeHlsSource({ url, headers, answerFn, safeIo, useCurlFlag, legacyFlow, defaultQuality = 'best' }) {
   safeIo.onState?.({ state: 'analyzing' });
   safeIo.log('\nAnalisando playlist...');
   let infoPlaylist = null;
@@ -34,7 +34,7 @@ export async function analyzeHlsSource({ url, headers, answerFn, safeIo, useCurl
 
   let targetUrl = url;
   if (!useCurlFlag && infoPlaylist?.kind === 'master' && infoPlaylist.variants.length > 0) {
-    const chosen = await chooseVariant(answerFn, safeIo, infoPlaylist.variants, infoPlaylist.baseUrl || url);
+    const chosen = await chooseVariant(answerFn, safeIo, infoPlaylist.variants, infoPlaylist.baseUrl || url, defaultQuality);
     if (!chosen) {
       safeIo.log('\nCancelado.');
       return { earlyReturn: { code: 0, ok: false, cancelled: true } };

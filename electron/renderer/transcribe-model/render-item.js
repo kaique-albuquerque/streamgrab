@@ -4,6 +4,7 @@
 
 import { formatBytes } from '../shared.js';
 import { labelOf } from './state.js';
+import { t } from '../i18n/index.js';
 
 export function renderItem(state, helpers, status) {
   const { makeBadge, stateText } = helpers;
@@ -21,9 +22,9 @@ export function renderItem(state, helpers, status) {
   name.textContent = status.label || status.model;
   head.appendChild(name);
 
-  if (status.heavy) head.appendChild(makeBadge('Pesado', 'warn'));
-  if (status.model === state.selectedModel) head.appendChild(makeBadge('Em uso', 'accent'));
-  else if (status.model === state.defaultModel && status.installed) head.appendChild(makeBadge('Padrão'));
+  if (status.heavy) head.appendChild(makeBadge(t('models.heavy'), 'warn'));
+  if (status.model === state.selectedModel) head.appendChild(makeBadge(t('models.inUse'), 'accent'));
+  else if (status.model === state.defaultModel && status.installed) head.appendChild(makeBadge(t('common.defaultBadge')));
 
   const size = document.createElement('span');
   size.className = 'transcribe-model-size';
@@ -74,26 +75,26 @@ function renderActions(state, helpers, status) {
   actions.className = 'transcribe-model-actions';
 
   if (status.model === state.downloadingModel) {
-    actions.appendChild(makeButton('Cancelar download', 'cancel'));
+    actions.appendChild(makeButton(t('models.cancelDownload'), 'cancel'));
   } else if (!status.installed) {
-    const btn = makeButton(status.partialSize > 0 ? 'Retomar download' : 'Baixar', 'download');
+    const btn = makeButton(status.partialSize > 0 ? t('models.resumeDownload') : t('common.download'), 'download');
     if (state.downloadingModel) {
       btn.disabled = true;
-      btn.title = `Aguarde o download de "${labelOf(state, state.downloadingModel)}".`;
+      btn.title = t('models.waitFor', { label: labelOf(state, state.downloadingModel) });
     }
     actions.appendChild(btn);
   }
 
   if (status.installed && status.model !== state.selectedModel) {
-    actions.appendChild(makeButton('Usar este', 'use'));
+    actions.appendChild(makeButton(t('models.useThis'), 'use'));
   }
 
   if (status.installed || status.partialSize > 0) {
     if (state.pendingDelete === status.model) {
-      actions.appendChild(makeButton('Confirmar exclusão', 'delete-confirm', 'button button-primary'));
-      actions.appendChild(makeButton('Cancelar', 'delete-cancel'));
+      actions.appendChild(makeButton(t('models.confirmDelete'), 'delete-confirm', 'button button-primary'));
+      actions.appendChild(makeButton(t('common.cancel'), 'delete-cancel'));
     } else {
-      const btn = makeButton('Excluir', 'delete');
+      const btn = makeButton(t('models.delete'), 'delete');
       if (state.downloadingModel === status.model) btn.disabled = true;
       actions.appendChild(btn);
     }

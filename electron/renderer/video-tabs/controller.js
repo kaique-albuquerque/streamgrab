@@ -31,11 +31,25 @@ export function createVideoTabsController({ appState, dom, onQueueRefresh, onHis
     }
   }
 
+  function setDefaultQuality(quality) {
+    appState.defaultQuality = quality || 'best';
+  }
+
+  function setVideoContainer(container) {
+    appState.videoContainer = container === 'mkv' ? 'mkv' : 'mp4';
+    for (const tab of appState.tabs.values()) {
+      tab.videoContainer = appState.videoContainer;
+      refreshResolvedOutput(tab, appState.defaultOutputDir);
+    }
+  }
+
   return {
     addTab,
     activateTab,
     handleQueueEvent,
     jobProgress,
     setDefaultOutputDir,
+    setDefaultQuality,
+    setVideoContainer,
   };
 }

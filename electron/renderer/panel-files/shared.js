@@ -3,6 +3,7 @@
  */
 
 import { formatBytes } from '../dashboard-formatters.js';
+import { t } from '../i18n/index.js';
 
 export function el(id) {
   return document.getElementById(id);
@@ -17,15 +18,15 @@ export function setStatus(text, ok = true) {
 
 export function describePlan(probed) {
   const plan = probed.plan || {};
-  const size = probed.totalBytes > 0 ? formatBytes(probed.totalBytes) : 'tamanho desconhecido';
+  const size = probed.totalBytes > 0 ? formatBytes(probed.totalBytes) : t('files.planUnknownSize');
   const lines = [
-    `Arquivo: ${probed.filename || 'arquivo.bin'} (${size})`,
-    `Servidor: ${probed.capability || 'desconhecido'} via ${probed.probeMethod || 'probe'}`,
+    t('files.planFile', { name: probed.filename || 'arquivo.bin', size }),
+    t('files.planServer', { capability: probed.capability || t('files.planUnknown'), method: probed.probeMethod || 'probe' }),
   ];
   if (plan.mode === 'multipart') {
-    lines.push(`Plano: download em partes — ${plan.concurrency} conexões, ${plan.blockCount} blocos.`);
+    lines.push(t('files.planMultipart', { concurrency: plan.concurrency, blocks: plan.blockCount }));
   } else {
-    lines.push('Plano: download sequencial (servidor não confirma Range confiável).');
+    lines.push(t('files.planSequential'));
   }
   for (const reason of plan.rationale || []) lines.push(`• ${reason}`);
   return lines.join('\n');

@@ -2,6 +2,8 @@
  * Renderização da lista de histórico e mensagens de status do painel.
  */
 
+import { t } from '../i18n/index.js';
+
 export function renderHistoryEntries(visible, total, renderItem) {
   const listEl = document.getElementById('historyList');
   if (!listEl) return;
@@ -11,8 +13,8 @@ export function renderHistoryEntries(visible, total, renderItem) {
   const count = visible.length;
   if (summaryEl) {
     summaryEl.textContent = count === total
-      ? `${total} registro${total === 1 ? '' : 's'}`
-      : `${count} de ${total} registro${total === 1 ? '' : 's'}`;
+      ? t(total === 1 ? 'history.countOne' : 'history.countMany', { count: total })
+      : t(total === 1 ? 'history.countOfOne' : 'history.countOfMany', { count, total });
   }
 
   listEl.innerHTML = '';
@@ -20,8 +22,8 @@ export function renderHistoryEntries(visible, total, renderItem) {
     if (emptyEl) {
       emptyEl.hidden = false;
       emptyEl.textContent = total > 0
-        ? 'Nenhum download encontrado. Tente ajustar a busca ou os filtros.'
-        : 'Nenhum download registrado ainda.';
+        ? t('history.emptyFiltered')
+        : t('history.empty');
     }
     return;
   }

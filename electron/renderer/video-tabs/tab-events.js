@@ -7,13 +7,16 @@ import {
   setActiveStep,
   setStatus,
 } from '../shared.js';
-import { canPreviewSource } from '../video-tab-dom.js';
+import { canPreviewSource, syncWelcome } from '../video-tab-dom.js';
+import { t } from '../i18n/index.js';
+import { openGifLightbox } from '../gif-lightbox.js';
 
 export function createTabEvents({ appState, enqueueForTab, cancelTabDownload, analyzeTab, previewPlayer }) {
   function wireTabEvents(state) {
     const { fields } = state;
 
     fields.url.addEventListener('input', () => {
+      syncWelcome(state);
       if (fields.url.value.trim()) {
         setActiveStep(state, 'url');
         markAllPreviousAsDone(state, 'url');
@@ -51,12 +54,23 @@ export function createTabEvents({ appState, enqueueForTab, cancelTabDownload, an
       await analyzeTab(state);
     });
 
+    // Boas-vindas: abre o modal "Como obter a URL" (tutorial-modals) via evento.
+    state.panel?.querySelector?.('[data-action="urlHelp"]')?.addEventListener('click', () => {
+      document.dispatchEvent(new CustomEvent('streamgrab:url-help'));
+    });
+
+    // Boas-vindas: clique no GIF abre o lightbox em tamanho grande.
+    state.panel?.querySelector?.('[data-action="expandGif"]')?.addEventListener('click', () => {
+      const img = state.panel.querySelector('.home-welcome-media img');
+      openGifLightbox({ src: img?.getAttribute('src') || '../assets/download_platform.gif', alt: img?.alt || '' });
+    });
+
     // SPEC-06: pré-visualizar o trecho antes de baixar
     fields.previewBtn?.addEventListener('click', async () => {
       if (state.busy || !state.media) return;
       const sourceType = state.media.sourceType || '';
       if (!canPreviewSource(sourceType)) {
-        setStatus(state, 'Preview não disponível para este tipo de mídia.');
+        setStatus(state, t('tabStatus.previewUnavailable'));
         return;
       }
       await previewPlayer.open({
@@ -81,7 +95,7 @@ export function createTabEvents({ appState, enqueueForTab, cancelTabDownload, an
     fields.openFileBtn.addEventListener('click', async () => {
       if (!state.outputPath) return;
       const { ok, error } = await window.api.openFile({ filePath: state.outputPath });
-      if (!ok) setStatus(state, `Nao foi possivel abrir o arquivo: ${error || 'erro desconhecido'}`);
+      if (!ok) setStatus(state, t('tabStatus.openFileFailed', { error: error || t('common.unknownError') }));
     });
 
     fields.showInFolderBtn.addEventListener('click', async () => {
@@ -92,8 +106,8 @@ export function createTabEvents({ appState, enqueueForTab, cancelTabDownload, an
     fields.cancelBtn.addEventListener('click', async () => {
       if (state.jobId) {
         await window.api.queueCancel(state.jobId);
-        setStatus(state, 'Solicitando cancelamento...');
-        appendLog(state, 'Solicitando cancelamento...');
+        setStatus(state, t('tabStatus.requestingCancel'));
+        appendLog(state, t('tabStatus.requestingCancel'));
         return;
       }
       await window.api.cancelDownload({ taskId: state.taskId });

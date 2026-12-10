@@ -6,6 +6,7 @@
 import path from 'node:path';
 import { BrowserWindow, ipcMain, dialog, shell } from 'electron';
 import { isSafeHttpUrl, validateRevealPayload, validateExportLogsPayload, validateDiskSpacePayload } from '../security.js';
+import { resolveLanguage } from '../../src/core/settings/language.js';
 import { PROJECT_ROOT, getServices, addRevealRoot, getAllowedRevealRoots } from './state.js';
 
 export function registerAppHandlers(clipboardWatcher) {
@@ -52,6 +53,16 @@ export function registerAppHandlers(clipboardWatcher) {
     const filePath = result.filePaths[0];
     addRevealRoot(path.dirname(filePath));
     return filePath;
+  });
+
+  // Idioma do sistema para a UI (pt/en/es; fallback en) — fonte única no main.
+  ipcMain.handle('app:system-language', async () => {
+    const { app } = await import('electron');
+    const languages = typeof app.getPreferredSystemLanguages === 'function'
+      ? app.getPreferredSystemLanguages()
+      : [];
+    const saved = getServices()?.settings?.get?.('language');
+    return { languages, resolved: resolveLanguage({ saved, systemLanguages: languages }) };
   });
 
   ipcMain.handle('app:resolve-paths', async () => {

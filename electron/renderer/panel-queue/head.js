@@ -3,7 +3,8 @@
  */
 
 import { formatBytes } from '../shared.js';
-import { QUEUE_STATE_LABELS } from '../panel-constants.js';
+import { queueStateLabel } from '../panel-constants.js';
+import { t } from '../i18n/index.js';
 
 /** Monta o cabeçalho do item (título, URL de origem e pill de estado). */
 export function renderQueueHead(job, state) {
@@ -15,7 +16,7 @@ export function renderQueueHead(job, state) {
 
   const title = document.createElement('div');
   title.className = 'queue-item-title';
-  title.textContent = job.meta?.filename || job.title || 'Download';
+  title.textContent = job.meta?.filename || job.title || t('common.downloadLabel');
 
   const sub = document.createElement('div');
   sub.className = 'queue-item-url';
@@ -26,7 +27,7 @@ export function renderQueueHead(job, state) {
   const statePill = document.createElement('span');
   statePill.className = 'job-state';
   statePill.dataset.state = state;
-  statePill.textContent = QUEUE_STATE_LABELS[state] || state;
+  statePill.textContent = queueStateLabel(state) || state;
 
   head.append(titleWrap, statePill);
   return head;

@@ -4,6 +4,8 @@ export function createAppState() {
     activeOutputs: new Map(),
     counter: 1,
     defaultOutputDir: '',
+    defaultQuality: 'best',
+    videoContainer: 'mp4',
     activeTabId: '',
   };
 }

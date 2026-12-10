@@ -2,53 +2,31 @@
  * Constantes compartilhadas entre os módulos de painel.
  */
 
-export const QUEUE_STATE_LABELS = {
-  queued: 'Aguardando',
-  analyzing: 'Analisando',
-  preparing: 'Preparando',
-  downloading: 'Baixando',
-  paused: 'Pausado',
-  merging: 'Mesclando',
-  completed: 'Concluido',
-  failed: 'Falhou',
-  cancelled: 'Cancelado',
-};
+import { t } from './i18n/index.js';
+
+/** Rótulos de estado da fila, resolvidos no idioma atual via t(). */
+export function queueStateLabel(state) {
+  return t(`queue.state.${state}`);
+}
 
 export const TERMINAL_STATES = new Set(['completed', 'failed', 'cancelled']);
 export const ACTIVE_STATES = new Set(['analyzing', 'preparing', 'downloading', 'merging']);
 export const VIEWS = ['videos', 'files', 'queue', 'history', 'transcribe', 'settings'];
 
 /** Estados dos jobs de transcrição (src/transcribe/job-manager.js). */
-export const TRANSCRIBE_STATE_LABELS = {
-  queued: 'Aguardando',
-  running: 'Transcrevendo',
-  done: 'Concluído',
-  error: 'Falhou',
-  cancelled: 'Cancelado',
-};
+export function transcribeStateLabel(status) {
+  return t(`transcribe.state.${status}`);
+}
 
-export const TRANSCRIBE_STAGE_LABELS = {
-  queued: 'Aguardando',
-  preparing: 'Preparando',
-  extracting: 'Extraindo áudio',
-  transcribing: 'Transcrevendo',
-  done: 'Concluído',
-};
+export function transcribeStageLabel(stage) {
+  return t(`transcribe.stage.${stage}`);
+}
 
 /** Estados dos jobs de tradução (src/translate/job-manager.js). */
-export const TRANSLATE_STATE_LABELS = {
-  queued: 'Aguardando',
-  running: 'Traduzindo',
-  done: 'Traduzido',
-  error: 'Falhou',
-  cancelled: 'Cancelado',
-};
+export function translateStateLabel(status) {
+  return t(`translate.state.${status}`);
+}
 
-export const TRANSLATE_STAGE_LABELS = {
-  queued: 'Aguardando',
-  starting: 'Iniciando',
-  translating: 'Traduzindo',
-  shortening: 'Encurtando legendas',
-  writing: 'Gravando',
-  done: 'Concluído',
-};
+export function translateStageLabel(stage) {
+  return t(`translate.stage.${stage}`);
+}

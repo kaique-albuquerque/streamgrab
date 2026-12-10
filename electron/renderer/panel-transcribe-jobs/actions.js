@@ -2,6 +2,8 @@
  * Botões de ação de um item da lista de jobs de transcrição.
  */
 
+import { t } from '../i18n/index.js';
+
 function appendActionBtn(actions, label, fn) {
   const btn = document.createElement('button');
   btn.type = 'button';
@@ -20,16 +22,16 @@ export function renderActions(job, onJobAction) {
   actions.className = 'queue-item-actions';
 
   if (job.status === 'running' || job.status === 'queued') {
-    appendActionBtn(actions, 'Cancelar', () => onJobAction?.('cancel', job));
+    appendActionBtn(actions, t('common.cancel'), () => onJobAction?.('cancel', job));
   }
   if (job.status === 'error' || job.status === 'cancelled') {
-    appendActionBtn(actions, 'Repetir', () => onJobAction?.('retry', job));
+    appendActionBtn(actions, t('common.retry'), () => onJobAction?.('retry', job));
   }
   if (job.status === 'done' && job.files?.[0]?.path) {
-    appendActionBtn(actions, 'Mostrar na pasta', () => onJobAction?.('reveal', job));
+    appendActionBtn(actions, t('common.showInFolder'), () => onJobAction?.('reveal', job));
   }
   if (['done', 'error', 'cancelled'].includes(job.status)) {
-    appendActionBtn(actions, 'Remover', () => onJobAction?.('remove', job));
+    appendActionBtn(actions, t('common.remove'), () => onJobAction?.('remove', job));
   }
 
   return actions.childElementCount > 0 ? actions : null;

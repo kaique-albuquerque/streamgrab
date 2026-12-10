@@ -15,11 +15,13 @@ import {
   setActiveStep,
   setStatus,
 } from './shared.js';
+import { t } from './i18n/index.js';
+import { pickVariantByDefaultQuality } from '../../src/core/settings/default-quality.js';
 
 export async function enqueueForTab(state, { appState, onQueueRefresh, lockNow }) {
   const url = state.fields.url.value.trim();
   if (!url) {
-    setStatus(state, 'Nenhuma URL informada.');
+    setStatus(state, t('tabStatus.noUrl'));
     return;
   }
 
@@ -29,12 +31,13 @@ export async function enqueueForTab(state, { appState, onQueueRefresh, lockNow }
   const conflict = appState.activeOutputs.get(fullOutput);
 
   if (conflict && conflict !== state.taskId) {
-    setStatus(state, 'Esse nome de arquivo ja esta sendo usado em outra aba.');
+    setStatus(state, t('tabStatus.filenameInUse'));
     return;
   }
 
   if (!state.selectedQuality && state.qualities.length > 0) {
-    state.selectedVariantUri = state.qualities[0].uri;
+    const preferred = pickVariantByDefaultQuality(state.qualities, appState.defaultQuality);
+    state.selectedVariantUri = preferred?.uri || state.qualities[0].uri;
     state.selectedQuality = new URL(state.selectedVariantUri, state.analysisBaseUrl || url).toString();
   }
 
@@ -65,8 +68,8 @@ export async function enqueueForTab(state, { appState, onQueueRefresh, lockNow }
   if (!result || !result.ok) {
     appState.activeOutputs.delete(fullOutput);
     const errorText = formatUiError(result?.error);
-    setStatus(state, `Nao foi possivel enfileirar: ${errorText}`);
-    appendLog(state, `ERRO ao enfileirar: ${errorText}`);
+    setStatus(state, t('tabStatus.enqueueFailed', { error: errorText }));
+    appendLog(state, t('tabStatus.enqueueErrorLog', { error: errorText }));
     return;
   }
 
@@ -77,10 +80,10 @@ export async function enqueueForTab(state, { appState, onQueueRefresh, lockNow }
     lockTab(state, true);
     setActiveStep(state, 'download');
     markAllPreviousAsDone(state, 'download');
-    state.fields.modeLabel.textContent = 'Na fila — aguardando vaga';
-    setStatus(state, 'Download adicionado à fila. Iniciando assim que houver vaga...');
+    state.fields.modeLabel.textContent = t('tabStatus.queuedMode');
+    setStatus(state, t('tabStatus.queuedStatus'));
   } else {
-    setStatus(state, 'Adicionado à fila — progresso em Fila / Histórico.');
+    setStatus(state, t('tabStatus.addedStatus'));
   }
   appendLog(
     state,
@@ -89,14 +92,14 @@ export async function enqueueForTab(state, { appState, onQueueRefresh, lockNow }
       'StreamGrab - HLS / DASH / YouTube / Redes sociais',
       '==============================================',
       '',
-      `URL reconhecida: ${url}`,
+      t('tabStatus.urlRecognized', { url }),
       state.qualities.length
-        ? `Formato escolhido: ${chosenQuality?.resolution || state.selectedQuality || 'melhor disponivel'}`
+        ? t('tabStatus.chosenFormat', { format: chosenQuality?.resolution || state.selectedQuality || t('tabStatus.bestAvailable') })
         : state.media?.sourceType === 'direct'
-          ? 'Arquivo direto detectado.'
-          : 'Playlist unica detectada.',
-      `Salvando em: ${fullOutput}`,
-      `Fila: jobId=${state.jobId}`,
+          ? t('tabStatus.directLog')
+          : t('tabStatus.singleLog'),
+      t('tabStatus.savingTo', { path: fullOutput }),
+      t('tabStatus.queueJob', { id: state.jobId }),
     ].join('\n')
   );
   onQueueRefresh();

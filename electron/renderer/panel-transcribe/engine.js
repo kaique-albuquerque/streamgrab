@@ -1,5 +1,7 @@
 /** Status do engine de transcrição (badge + texto do painel). */
 
+import { t } from '../i18n/index.js';
+
 export async function refreshEngineStatus() {
   const infoEl = document.getElementById('transcribeEngineInfo');
   const badgeEl = document.getElementById('transcribeEngineBadge');
@@ -8,12 +10,12 @@ export async function refreshEngineStatus() {
   const res = await window.api.transcribeCheck();
   if (res?.ok) {
     badgeEl.dataset.state = 'done';
-    badgeEl.textContent = 'Disponível';
+    badgeEl.textContent = t('transcribe.available');
     const model = res.whisperCpp?.available ? `whisper.cpp (${res.whisperCpp.binPath})` : res.engine;
-    infoEl.textContent = `Engine: ${model}`;
+    infoEl.textContent = t('transcribe.engineLabel', { model });
   } else {
     badgeEl.dataset.state = 'error';
-    badgeEl.textContent = 'Indisponível';
-    infoEl.textContent = res?.reason || 'Nenhum engine de transcrição encontrado.';
+    badgeEl.textContent = t('transcribe.unavailable');
+    infoEl.textContent = res?.reason || t('transcribe.noEngine');
   }
 }

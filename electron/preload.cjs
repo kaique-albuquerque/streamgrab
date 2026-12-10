@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('api', {
   pickOutputDir: () => ipcRenderer.invoke('app:pick-output-dir'),
   pickMediaFile: () => ipcRenderer.invoke('app:pick-media-file'),
   resolvePaths: () => ipcRenderer.invoke('app:resolve-paths'),
+  getSystemLanguage: () => ipcRenderer.invoke('app:system-language'),
   diskSpace: (payload) => ipcRenderer.invoke('app:disk-space', payload),
   openExternal: (url) => ipcRenderer.invoke('app:open-external', { url }),
   cleanup: () => ipcRenderer.removeAllListeners(),

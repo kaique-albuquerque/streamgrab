@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ensureMp4, formatKbps, sanitizeFilename } from '../utils.js';
+import { pickVariantByDefaultQuality } from '../core/settings/default-quality.js';
 
 export function printHeader(io) {
   io.log('==============================================');
@@ -74,7 +75,7 @@ export function describeSourceType(sourceType) {
   return 'desconhecido';
 }
 
-export async function chooseVariant(ask, io, variants, masterUrl = '') {
+export async function chooseVariant(ask, io, variants, masterUrl = '', defaultQuality = 'best') {
   io.log('\nQualidades encontradas:');
   variants.forEach((v, i) => {
     const suffix = v.height && !String(v.resolution || '').includes(`${v.height}p`) ? ` (${v.height}p)` : '';
@@ -88,7 +89,9 @@ export async function chooseVariant(ask, io, variants, masterUrl = '') {
   const raw = (await ask('\nEscolha (Enter = melhor disponivel): ')).trim();
   if (raw === '0') return null;
 
-  let index = 1;
+  // Enter (ou opção inválida) usa a preferência de qualidade padrão.
+  const preferred = pickVariantByDefaultQuality(variants, defaultQuality);
+  let index = preferred ? variants.indexOf(preferred) + 1 : 1;
   if (raw) {
     const parsed = parseInt(raw, 10);
     if (Number.isInteger(parsed) && parsed >= 1 && parsed <= variants.length) {

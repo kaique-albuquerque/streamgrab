@@ -3,6 +3,7 @@
  */
 
 import { TERMINAL_STATES, ACTIVE_STATES } from '../panel-constants.js';
+import { t } from '../i18n/index.js';
 
 /** Atualiza badge, botão de pausa, resumo e estado vazio. */
 export function renderQueueSummary({ jobs, data }) {
@@ -20,11 +21,14 @@ export function renderQueueSummary({ jobs, data }) {
     badgeEl.textContent = String(nonTerminal.length);
     badgeEl.dataset.status = hasFailed ? 'error' : activeCount > 0 ? 'active' : 'idle';
   }
-  if (toggleBtn) toggleBtn.textContent = data.paused ? 'Retomar fila' : 'Pausar fila';
+  if (toggleBtn) toggleBtn.textContent = data.paused ? t('queue.resume') : t('queue.pause');
   if (summaryEl) {
-    summaryEl.textContent =
-      `${activeCount}/${data.maxConcurrent} ativos · ${nonTerminal.length} na fila · ` +
-      `${jobs.length - nonTerminal.length} concluidos/falhos/cancelados`;
+    summaryEl.textContent = t('queue.summary', {
+      active: activeCount,
+      max: data.maxConcurrent,
+      queued: nonTerminal.length,
+      done: jobs.length - nonTerminal.length,
+    });
   }
   if (emptyEl) emptyEl.hidden = jobs.length > 0;
 }

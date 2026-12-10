@@ -16,6 +16,7 @@ import {
   syncMetrics,
 } from './shared.js';
 import { syncPreviewButton } from './video-tab-renderers.js';
+import { t } from './i18n/index.js';
 
 export function applyProgress(tab, payload) {
   const pct = Number(payload.percent);
@@ -34,8 +35,8 @@ export function applyProgress(tab, payload) {
   setActiveStep(tab, 'download');
   markAllPreviousAsDone(tab, 'download');
   if (payload.message) setStatus(tab, payload.message);
-  else if (Number.isFinite(pct) && pct > 0) setStatus(tab, `Baixando... ${Math.floor(Math.min(99, pct))}%`);
-  else setStatus(tab, 'Baixando...');
+  else if (Number.isFinite(pct) && pct > 0) setStatus(tab, t('tabStatus.downloadingPct', { pct: Math.floor(Math.min(99, pct)) }));
+  else setStatus(tab, t('tabStatus.downloading'));
   if (payload.stage && payload.message) appendLog(tab, `[${payload.stage}] ${payload.message}`);
 }
 
@@ -48,10 +49,10 @@ export function finishTabDownload(tab, payload, activeOutputs) {
   lockTab(tab, false);
   tab.fields.progress.style.width = '100%';
   tab.fields.percent.textContent = '100%';
-  tab.fields.modeLabel.textContent = 'Download concluido';
-  setStatus(tab, 'Download concluido!');
+  tab.fields.modeLabel.textContent = t('tabStatus.downloadDone');
+  setStatus(tab, t('tabStatus.downloadDoneStatus'));
   if (output) tab.fields.resolvedOutput.textContent = output;
-  appendLog(tab, `Download concluido! ${output}`);
+  appendLog(tab, t('tabStatus.downloadDoneLog', { output }));
   markAllPreviousAsDone(tab, 'download');
   if (output) tab.fields.revealRow.hidden = false;
   syncPreviewButton(tab);
@@ -64,12 +65,12 @@ export function failTabDownload(tab, payload, activeOutputs) {
   lockTab(tab, false);
   tab.fields.progress.style.width = '0%';
   tab.fields.percent.textContent = '0%';
-  tab.fields.modeLabel.textContent = 'Falha no download';
-  const message = payload.message || 'O download nao pode ser concluido.';
-  setStatus(tab, `Falha: ${message}`);
-  appendLog(tab, `ERRO: ${message}`);
-  if (payload.suggestedAction) appendLog(tab, `Acao sugerida: ${payload.suggestedAction}`);
-  if (payload.detail) appendLog(tab, `Detalhes: ${payload.detail}`);
+  tab.fields.modeLabel.textContent = t('tabStatus.downloadFailedMode');
+  const message = payload.message || t('tabStatus.downloadFailedDefault');
+  setStatus(tab, t('tabStatus.failurePrefix', { message }));
+  appendLog(tab, t('tabStatus.errorPrefix', { message }));
+  if (payload.suggestedAction) appendLog(tab, t('tabStatus.suggestedAction', { action: payload.suggestedAction }));
+  if (payload.detail) appendLog(tab, t('tabStatus.details', { detail: payload.detail }));
   syncPreviewButton(tab);
 }
 
@@ -80,9 +81,9 @@ export function cancelTabDownload(tab, payload, activeOutputs) {
   lockTab(tab, false);
   tab.fields.progress.style.width = '0%';
   tab.fields.percent.textContent = '0%';
-  tab.fields.modeLabel.textContent = 'Cancelado';
-  setStatus(tab, payload?.message || 'Download cancelado.');
-  appendLog(tab, payload?.message || 'Download cancelado.');
+  tab.fields.modeLabel.textContent = t('tabStatus.cancelledMode');
+  setStatus(tab, payload?.message || t('tabStatus.cancelledDefault'));
+  appendLog(tab, payload?.message || t('tabStatus.cancelledDefault'));
   tab.fields.revealRow.hidden = true;
   syncPreviewButton(tab);
 }

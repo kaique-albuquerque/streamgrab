@@ -15,6 +15,7 @@ import {
   syncMetrics,
 } from './shared.js';
 import { applyProgress, finishTabDownload, failTabDownload, cancelTabDownload } from './video-tab-progress.js';
+import { t } from './i18n/index.js';
 
 /** Eventos cujo payload carrega `percent` valido (speed/eta trazem 0 default). */
 const PROGRESS_EVENTS = new Set(['start', 'progress']);
@@ -71,7 +72,7 @@ export function createQueueEventHandler({ appState, jobProgress, onQueueRefresh,
             tab.panel.classList.add('downloading');
             setActiveStep(tab, 'download');
             markAllPreviousAsDone(tab, 'download');
-            setStatus(tab, payload.message || 'Baixando...');
+            setStatus(tab, payload.message || t('tabStatus.downloading'));
           }
         }
         break;
@@ -102,8 +103,8 @@ export function createQueueEventHandler({ appState, jobProgress, onQueueRefresh,
           tab.jobState = 'paused';
           if (tab.busy) {
             tab.panel.classList.remove('downloading');
-            setStatus(tab, 'Pausado. Retome pela Fila ou pelo botao da aba.');
-            appendLog(tab, 'Download pausado.');
+            setStatus(tab, t('tabStatus.paused'));
+            appendLog(tab, t('tabStatus.paused'));
           }
         }
         break;
@@ -112,8 +113,8 @@ export function createQueueEventHandler({ appState, jobProgress, onQueueRefresh,
           tab.jobState = 'active';
           if (tab.busy) {
             tab.panel.classList.add('downloading');
-            setStatus(tab, 'Retomando download...');
-            appendLog(tab, 'Download retomado.');
+            setStatus(tab, t('tabStatus.resuming'));
+            appendLog(tab, t('tabStatus.resuming'));
           }
         }
         break;

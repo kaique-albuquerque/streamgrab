@@ -2,6 +2,8 @@
  * Carregamento do vídeo de preview: blob URL, estados de erro e player.
  */
 
+import { t } from '../i18n/index.js';
+
 const LOAD_TIMEOUT_MS = 15000;
 
 function showError(stage, messageEl, text) {
@@ -43,7 +45,7 @@ function mountVideo({ stage, messageEl, downloadBtn, blobUrl }) {
     if (video.readyState < 2) { // < HAVE_CURRENT_DATA
       video.src = '';
       video.load();
-      showError(stage, messageEl, '⚠️ O vídeo demorou para carregar. O arquivo pode estar corrompido ou incompatível.');
+      showError(stage, messageEl, t('preview.slowLoad'));
     }
   }, LOAD_TIMEOUT_MS);
 
@@ -54,7 +56,7 @@ function mountVideo({ stage, messageEl, downloadBtn, blobUrl }) {
   video.addEventListener('error', () => {
     clearTimeout(loadTimer);
     if (blobUrl && blobUrl.startsWith('blob:')) URL.revokeObjectURL(blobUrl);
-    showError(stage, messageEl, '⚠️ O navegador não conseguiu reproduzir este trecho. Tente baixar diretamente.');
+    showError(stage, messageEl, t('preview.playFailed'));
   }, { once: true });
 
   video.src = blobUrl;
@@ -74,14 +76,14 @@ export async function renderPreview({ api, modalEl, result }) {
   const downloadBtn = modalEl.querySelector('[data-action="download"]');
 
   if (!result?.ok) {
-    showError(stage, messageEl, `⚠️ ${result?.error || 'Não foi possível gerar o preview.'}`);
+    showError(stage, messageEl, `⚠️ ${result?.error || t('preview.generateFailed')}`);
     return {};
   }
 
   const filePath = result.filePath || null;
   const blobUrl = await loadBlobUrl(api, result);
   if (!blobUrl) {
-    showError(stage, messageEl, '⚠️ Não foi possível ler o arquivo de preview.');
+    showError(stage, messageEl, t('preview.readFailed'));
     return { filePath, blobUrl: null };
   }
 
@@ -89,7 +91,7 @@ export async function renderPreview({ api, modalEl, result }) {
 
   if (result.cached) {
     const hint = modalEl.querySelector('.preview-hint');
-    if (hint) hint.textContent = 'Trecho em cache — carregado instantaneamente.';
+    if (hint) hint.textContent = t('preview.cached');
   }
 
   return { filePath, blobUrl };

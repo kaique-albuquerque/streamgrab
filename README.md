@@ -557,6 +557,7 @@ Besides the CLI, the app can be opened as a graphical interface (`npm run electr
 - **History** — persisted records of every download with **open file / show in folder / download again / remove / clear**;
 - **Settings** — default folder, concurrent downloads, turbo, default quality, audio, theme, notifications, command on complete and history retention;
 - Queue, history and settings are **persisted to disk** (`settings.json`, `history.json`, `queue.json`) and restored on restart — including **interrupted-download recovery** (jobs come back to the queue as *waiting*).
+- **Interface language (PT/EN/ES)** — on first launch the app detects your system language and pre-selects it (falling back to English when unsupported); you can change it anytime in **Settings → Interface language**, with immediate effect (no restart). The choice is saved in `settings.json` (`language` key) and is independent from the transcription language.
 
 ### 📦 Video container (MP4 / MKV)
 

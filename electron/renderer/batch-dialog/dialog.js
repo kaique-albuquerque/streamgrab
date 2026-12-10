@@ -1,7 +1,10 @@
 import { MAX_BATCH_URLS, parseBatchUrls } from './urls.js';
-import { MODAL_HTML } from './template.js';
+import { getModalHtml } from './template.js';
 import { appendProgress } from './dom.js';
 import { collectNames, renderNameFields } from './names.js';
+import { t } from '../i18n/index.js';
+import { enhanceAllSelects } from '../custom-select.js';
+import { enhanceAllToggles } from '../custom-toggle.js';
 
 export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
   let modalEl = null;
@@ -20,14 +23,12 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
 
     modalEl = document.createElement('div');
     modalEl.className = 'batch-overlay';
-    modalEl.addEventListener('click', (e) => {
-      if (e.target === modalEl) close();
-    });
-
-    modalEl.innerHTML = MODAL_HTML;
-
+    modalEl.addEventListener('click', (e) => { if (e.target === modalEl) close(); });
+    modalEl.innerHTML = getModalHtml();
     document.body.appendChild(modalEl);
-
+    // Componentes customizados (dropdown, switch) no modal recém-criado.
+    enhanceAllSelects(modalEl);
+    enhanceAllToggles(modalEl);
     const urlsField = modalEl.querySelector('[data-field="urls"]');
     const outputDirField = modalEl.querySelector('[data-field="outputDir"]');
     const turboField = modalEl.querySelector('[data-field="turbo"]');
@@ -42,7 +43,10 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
     // só este lote; a Configurações continua intacta).
     api.settingsGet?.().then((settings) => {
       const current = settings?.audioExtract;
-      if (audioField && ['off', 'm4a', 'mp3'].includes(current)) audioField.value = current;
+      if (audioField && ['off', 'm4a', 'mp3'].includes(current)) {
+        audioField.value = current;
+        audioField._customSelectHandle?.sync?.();
+      }
     }).catch(() => {});
 
     // Atualiza o contador de URLs e a lista de nomes enquanto digita
@@ -51,20 +55,19 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
       renderNameFields(namesEl, urls, nameByUrl);
       const count = urls.length;
       if (count === 0) {
-        summaryEl.textContent = 'Cole as URLs acima. Cada vídeo será analisado e adicionado à fila.';
+        summaryEl.textContent = t('batch.summaryEmpty');
         summaryEl.classList.remove('error');
       } else if (count > MAX_BATCH_URLS) {
-        summaryEl.textContent = `⚠️ ${count} URLs detectadas — apenas as primeiras ${MAX_BATCH_URLS} serão processadas.`;
+        summaryEl.textContent = t('batch.summaryTooMany', { count, max: MAX_BATCH_URLS });
         summaryEl.classList.add('error');
       } else {
-        summaryEl.textContent = `${count} URL${count > 1 ? 's' : ''} detectada${count > 1 ? 's' : ''}. Máximo de ${MAX_BATCH_URLS} por lote.`;
+        summaryEl.textContent = t(count === 1 ? 'batch.summaryOne' : 'batch.summaryMany', { count, max: MAX_BATCH_URLS });
         summaryEl.classList.remove('error');
       }
     });
 
     modalEl.querySelector('[data-action="close"]').addEventListener('click', close);
     modalEl.querySelector('[data-action="cancel"]').addEventListener('click', close);
-
     modalEl.querySelector('[data-action="pickDir"]').addEventListener('click', async () => {
       const dir = await api.pickOutputDir();
       if (dir) outputDirField.value = dir;
@@ -73,7 +76,7 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
     modalEl.querySelector('[data-action="start"]').addEventListener('click', async () => {
       const urls = parseBatchUrls(urlsField.value);
       if (urls.length === 0) {
-        summaryEl.textContent = '⚠️ Nenhuma URL válida encontrada.';
+        summaryEl.textContent = t('batch.noValidUrl');
         summaryEl.classList.add('error');
         return;
       }
@@ -91,19 +94,13 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
   async function runBatch({ urls, names, outputDir, turbo, audioExtract, summaryEl }) {
     const startBtn = modalEl.querySelector('[data-action="start"]');
     startBtn.disabled = true;
-    startBtn.textContent = 'Processando...';
-    if (progressEl) {
-      progressEl.hidden = false;
-      progressEl.innerHTML = '';
-    }
+    startBtn.textContent = t('batch.processing');
+    if (progressEl) { progressEl.hidden = false; progressEl.innerHTML = ''; }
     summaryEl.classList.remove('error');
-
     const result = await safeBatchEnqueue({ urls, names, outputDir, turbo, audioExtract });
-
-    // A modal pode ter sido fechada durante o processamento
-    if (!modalEl) return;
+    if (!modalEl) return; // modal fechada durante o processamento
     startBtn.disabled = false;
-    startBtn.textContent = 'Analisar e enfileirar';
+    startBtn.textContent = t('batch.start');
 
     if (result?.error) {
       summaryEl.textContent = `⚠️ ${result.error}`;
@@ -114,8 +111,9 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
     const ok = result?.ok ?? 0;
     const failed = result?.failed ?? 0;
     const firstError = (result?.results || []).find((r) => r.status === 'error');
-    let text = `✅ ${ok} enfileirado${ok !== 1 ? 's' : ''}${failed > 0 ? ` · ❌ ${failed} com erro` : ''}`;
-    if (ok > 0) text += ' · acompanhe na aba Fila';
+    let text = t(ok === 1 ? 'batch.resultOne' : 'batch.resultMany', { ok });
+    if (failed > 0) text += t('batch.resultFailed', { count: failed });
+    if (ok > 0) text += t('batch.resultQueueHint');
     if (firstError?.error) text += ` — ${firstError.error}`;
     summaryEl.textContent = text;
     if (failed > 0) summaryEl.classList.add('error');
@@ -128,7 +126,7 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
     try {
       return await api.batchEnqueue(payload);
     } catch (err) {
-      return { error: `Falha ao enfileirar: ${err?.message || err}` };
+      return { error: t('batch.enqueueFailed', { error: err?.message || err }) };
     }
   }
 
