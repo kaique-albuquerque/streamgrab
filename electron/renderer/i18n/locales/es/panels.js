@@ -102,7 +102,7 @@ export const es_panels = {
   'settings.concurrent': 'Descargas simultáneas (1-16):',
   'settings.defaultDir': 'Carpeta de salida predeterminada (vacío = Descargas):',
   'settings.turbo': '⚡ Turbo — descarga paralela por partes',
-  'settings.turboChunks': 'Conexiones paralelas del Turbo (1-100):',
+  'settings.turboChunks': 'Conexiones paralelas del Turbo (1-32):',
   'settings.smartTurbo': 'Smart Turbo — adapta el paralelismo por línea base',
   'settings.defaultQuality': 'Calidad predeterminada:',
   'settings.qualityBest': 'Mejor disponible',

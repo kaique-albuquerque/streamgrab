@@ -102,7 +102,7 @@ export const en_panels = {
   'settings.concurrent': 'Simultaneous downloads (1-16):',
   'settings.defaultDir': 'Default output folder (empty = Downloads):',
   'settings.turbo': '⚡ Turbo — parallel chunk download',
-  'settings.turboChunks': 'Turbo parallel connections (1-100):',
+  'settings.turboChunks': 'Turbo parallel connections (1-32):',
   'settings.smartTurbo': 'Smart Turbo — adapts parallelism by baseline',
   'settings.defaultQuality': 'Default quality:',
   'settings.qualityBest': 'Best available',

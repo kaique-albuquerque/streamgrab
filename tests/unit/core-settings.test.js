@@ -50,7 +50,7 @@ test('normalizeSettings ignora chaves desconhecidas (typos nao corrompem)', () =
 test('normalizeSettings aplica clamps numericos', () => {
   assert.equal(normalizeSettings({ maxConcurrentDownloads: 999 }).maxConcurrentDownloads, 16);
   assert.equal(normalizeSettings({ maxConcurrentDownloads: 0 }).maxConcurrentDownloads, 1);
-  assert.equal(normalizeSettings({ turboChunks: 999 }).turboChunks, 100);
+  assert.equal(normalizeSettings({ turboChunks: 999 }).turboChunks, 32);
   assert.equal(normalizeSettings({ turboChunks: -5 }).turboChunks, 1);
   assert.equal(normalizeSettings({ historyRetentionDays: 5000 }).historyRetentionDays, 3650);
   assert.equal(normalizeSettings({ historyRetentionDays: -1 }).historyRetentionDays, 0);

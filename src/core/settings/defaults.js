@@ -42,7 +42,7 @@ export const SCHEMA = {
   defaultDir: { type: 'string', clamp: null },
   maxConcurrentDownloads: { type: 'number', clamp: [1, 16] },
   turbo: { type: 'boolean', clamp: null },
-  turboChunks: { type: 'number', clamp: [1, 100] },
+  turboChunks: { type: 'number', clamp: [1, 32] },
   smartTurbo: { type: 'json', clamp: null },
   defaultQuality: { type: 'string', clamp: null },
   videoContainer: { type: 'string', clamp: null },

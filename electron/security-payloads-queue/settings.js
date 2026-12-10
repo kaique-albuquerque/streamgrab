@@ -54,9 +54,9 @@ export function validateSettingsPayload(payload = {}) {
       if (!isIntInRange(value, 0, 3650)) continue;
       clean[key] = value;
     } else if (key === 'turboChunks') {
-      // Alinhado com slider (1-100) e schema do core; fora da faixa ignora
-      // a chave em vez de rejeitar o payload inteiro.
-      if (!isIntInRange(value, 1, 100)) continue;
+      // Teto real do engine (normalizeTurboChunks): 1-32, igual ao slider e
+      // ao schema. Fora da faixa ignora a chave sem rejeitar o payload.
+      if (!isIntInRange(value, 1, 32)) continue;
       clean[key] = value;
     } else if (key === 'audioExtract') {
       const mode = typeof value === 'string' ? value.trim().toLowerCase() : '';
