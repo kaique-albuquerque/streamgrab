@@ -19,7 +19,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
   clipboardWatch: true,
   tutorialCompleted: false, // SPEC-02: tour interativo na primeira execução
   theme: 'system',
-  language: 'en', // UI do Electron: 'pt' | 'en' | 'es' (resolvido do sistema na 1ª execução)
+  // language NÃO tem default materializado: sem valor salvo = usuário ainda
+  // não escolheu → o Electron resolve pelo idioma do sistema (fallback en).
+  // Se entrasse aqui como 'en', o merge do storage gravaria esse default no
+  // arquivo e ele seria confundido com escolha explícita do usuário.
   onComplete: '',
   historyRetentionDays: 0,
   // SPEC-09: Transcrição de vídeo

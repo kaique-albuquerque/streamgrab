@@ -84,7 +84,11 @@ export async function initI18n({ api, doc } = {}) {
     if (!saved && sys?.resolved) saved = sys.resolved;
   } catch { /* segue para o fallback */ }
 
-  const resolved = resolveLanguage({ saved, systemLanguages });
+  // Migração do default injetado: 'en' salvo com sistema pt/es era o antigo
+  // default materializado pelo merge, não escolha — o sistema vence.
+  const fromSystem = resolveLanguage({ systemLanguages });
+  const effectiveSaved = saved === 'en' && fromSystem !== 'en' ? null : saved;
+  const resolved = resolveLanguage({ saved: effectiveSaved, systemLanguages });
   setCurrentLanguage(resolved);
   if (docRef?.documentElement) {
     docRef.documentElement.lang = getLocaleTag(resolved);

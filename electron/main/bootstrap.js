@@ -27,13 +27,21 @@ export function initializeApp() {
   const services = createElectronServices({ userDataDir, onEvent: broadcast });
   setServices(services);
 
-  // i18n: na 1ª execução (sem idioma salvo válido), grava o idioma do sistema
-  // resolvido (pt/en/es, fallback en) para o seletor já nascer pré-selecionado.
-  if (!isSupportedLanguage(services.settings.get('language'))) {
+  // i18n: sem escolha salva do usuário, resolve pelo idioma do sistema
+  // (pt/en/es, fallback en) e grava — o seletor já nasce pré-selecionado.
+  // Migração: versões anteriores gravavam o default 'en' no arquivo como se
+  // fosse escolha; se o salvo é 'en' mas o sistema prefere pt/es, o 'en' era
+  // default injetado, não escolha — resolve pelo sistema.
+  {
     const systemLanguages = typeof app.getPreferredSystemLanguages === 'function'
       ? app.getPreferredSystemLanguages()
       : [];
-    services.settings.set('language', resolveLanguage({ systemLanguages }));
+    const saved = services.settings.get('language');
+    const fromSystem = resolveLanguage({ systemLanguages });
+    const injectedDefault = saved === 'en' && fromSystem !== 'en';
+    if (!isSupportedLanguage(saved) || injectedDefault) {
+      services.settings.set('language', fromSystem);
+    }
   }
 
   for (const event of ENGINE_EVENTS) {

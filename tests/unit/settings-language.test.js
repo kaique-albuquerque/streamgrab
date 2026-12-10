@@ -44,5 +44,6 @@ test('coerce language invalido mantem atual', () => {
   assert.equal(coerce('language', 'es', 'pt'), 'es');
   assert.equal(coerce('language', 'fr', 'pt'), 'pt');
   assert.equal(coerce('language', 42, 'pt'), 'pt');
-  assert.equal(DEFAULT_SETTINGS.language, 'en');
+  // Sem default materializado: ausência = usuário ainda não escolheu.
+  assert.equal(DEFAULT_SETTINGS.language, undefined);
 });
