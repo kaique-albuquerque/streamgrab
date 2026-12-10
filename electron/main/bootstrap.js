@@ -9,6 +9,7 @@ import { createClipboardWatcher } from '../clipboard-watcher.js';
 import { createNotifier } from '../notifications.js';
 import { setServices } from '../ipc/state.js';
 
+import { resolveLanguage, isSupportedLanguage } from '../../src/core/settings/language.js';
 import { configureWhisperModelDir } from './env.js';
 import { broadcast, broadcastClipboardDetection } from './broadcast.js';
 import { registerAllHandlers } from './ipc-registry.js';
@@ -25,6 +26,15 @@ export function initializeApp() {
   // P11: serviços compartilhados com persistência real.
   const services = createElectronServices({ userDataDir, onEvent: broadcast });
   setServices(services);
+
+  // i18n: na 1ª execução (sem idioma salvo válido), grava o idioma do sistema
+  // resolvido (pt/en/es, fallback en) para o seletor já nascer pré-selecionado.
+  if (!isSupportedLanguage(services.settings.get('language'))) {
+    const systemLanguages = typeof app.getPreferredSystemLanguages === 'function'
+      ? app.getPreferredSystemLanguages()
+      : [];
+    services.settings.set('language', resolveLanguage({ systemLanguages }));
+  }
 
   for (const event of ENGINE_EVENTS) {
     services.core.on(event, (payload) => broadcast(event, payload));
