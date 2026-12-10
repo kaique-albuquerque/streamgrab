@@ -3,6 +3,8 @@ import { getModalHtml } from './template.js';
 import { appendProgress } from './dom.js';
 import { collectNames, renderNameFields } from './names.js';
 import { t } from '../i18n/index.js';
+import { enhanceAllSelects } from '../custom-select.js';
+import { enhanceAllToggles } from '../custom-toggle.js';
 
 export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
   let modalEl = null;
@@ -21,14 +23,12 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
 
     modalEl = document.createElement('div');
     modalEl.className = 'batch-overlay';
-    modalEl.addEventListener('click', (e) => {
-      if (e.target === modalEl) close();
-    });
-
+    modalEl.addEventListener('click', (e) => { if (e.target === modalEl) close(); });
     modalEl.innerHTML = getModalHtml();
-
     document.body.appendChild(modalEl);
-
+    // Componentes customizados (dropdown, switch) no modal recém-criado.
+    enhanceAllSelects(modalEl);
+    enhanceAllToggles(modalEl);
     const urlsField = modalEl.querySelector('[data-field="urls"]');
     const outputDirField = modalEl.querySelector('[data-field="outputDir"]');
     const turboField = modalEl.querySelector('[data-field="turbo"]');
@@ -43,7 +43,10 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
     // só este lote; a Configurações continua intacta).
     api.settingsGet?.().then((settings) => {
       const current = settings?.audioExtract;
-      if (audioField && ['off', 'm4a', 'mp3'].includes(current)) audioField.value = current;
+      if (audioField && ['off', 'm4a', 'mp3'].includes(current)) {
+        audioField.value = current;
+        audioField._customSelectHandle?.sync?.();
+      }
     }).catch(() => {});
 
     // Atualiza o contador de URLs e a lista de nomes enquanto digita
@@ -65,7 +68,6 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
 
     modalEl.querySelector('[data-action="close"]').addEventListener('click', close);
     modalEl.querySelector('[data-action="cancel"]').addEventListener('click', close);
-
     modalEl.querySelector('[data-action="pickDir"]').addEventListener('click', async () => {
       const dir = await api.pickOutputDir();
       if (dir) outputDirField.value = dir;
@@ -93,16 +95,10 @@ export function createBatchDialog({ api, onEnqueued, getDefaultOutputDir }) {
     const startBtn = modalEl.querySelector('[data-action="start"]');
     startBtn.disabled = true;
     startBtn.textContent = t('batch.processing');
-    if (progressEl) {
-      progressEl.hidden = false;
-      progressEl.innerHTML = '';
-    }
+    if (progressEl) { progressEl.hidden = false; progressEl.innerHTML = ''; }
     summaryEl.classList.remove('error');
-
     const result = await safeBatchEnqueue({ urls, names, outputDir, turbo, audioExtract });
-
-    // A modal pode ter sido fechada durante o processamento
-    if (!modalEl) return;
+    if (!modalEl) return; // modal fechada durante o processamento
     startBtn.disabled = false;
     startBtn.textContent = t('batch.start');
 
