@@ -42,12 +42,51 @@
 }
 
 /* Boas-vindas (aba vazia): GIF + orientação curta */
-.home-welcome { display: flex; gap: 20px; align-items: center; margin-bottom: 16px; }
-.home-welcome-media { flex: none; width: 300px; max-width: 42%; }
-.home-welcome-media img {
-  width: 100%; height: auto; display: block; border-radius: 12px;
-  border: 1px solid var(--line);
+.home-welcome { display: flex; gap: 24px; align-items: center; margin-bottom: 16px; }
+.home-welcome-media { flex: none; width: 420px; max-width: 48%; }
+.home-welcome-gif-btn {
+  display: block; width: 100%; padding: 0; border: 0; background: transparent;
+  cursor: zoom-in; border-radius: 14px;
 }
+.home-welcome-gif-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.home-welcome-media img {
+  width: 100%; height: auto; display: block; border-radius: 14px;
+  border: 1px solid var(--line); cursor: zoom-in;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.home-welcome-media img:hover {
+  transform: scale(1.015);
+  border-color: var(--line-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+.home-welcome-hint { margin-top: 8px; color: var(--muted); font-size: 12px; }
+
+/* Lightbox do GIF (clique para ampliar) */
+.gif-lightbox-overlay {
+  position: fixed; inset: 0; z-index: 3500;
+  background: rgba(0, 0, 0, 0.78);
+  display: flex; align-items: center; justify-content: center;
+  animation: tour-fade-in 0.15s ease;
+}
+.gif-lightbox-modal {
+  position: relative; max-width: min(1100px, 94vw); max-height: 92vh;
+  animation: custom-select-in 0.18s ease;
+}
+.gif-lightbox-img {
+  display: block; max-width: 100%; max-height: 92vh; width: auto; height: auto;
+  border-radius: 16px; border: 1px solid var(--line-strong);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+.gif-lightbox-close {
+  position: absolute; top: -14px; right: -14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid var(--line-strong); background: var(--panel); color: var(--text);
+  cursor: pointer; box-shadow: var(--shadow);
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.gif-lightbox-close:hover { background: var(--bg-soft); color: var(--accent); transform: scale(1.08); }
+.gif-lightbox-close svg { width: 16px; height: 16px; }
 .home-welcome-text h3 { margin: 0 0 8px; font-size: 17px; }
 .home-welcome-text p { margin: 0 0 14px; color: var(--muted); line-height: 1.55; }
 

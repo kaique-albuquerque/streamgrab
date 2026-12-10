@@ -39,4 +39,6 @@ export const en_shell = {
   'home.welcomeGifAlt': 'Video download demo',
   'home.howToGetUrl': 'How to get the URL?',
   'home.technicalDetails': 'Technical details',
+  'home.expandGif': 'Expand demo',
+  'home.clickToExpand': 'Click the GIF to expand',
 };

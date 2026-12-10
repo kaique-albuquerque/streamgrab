@@ -39,4 +39,6 @@ export const es_shell = {
   'home.welcomeGifAlt': 'Demostración de descarga de un video',
   'home.howToGetUrl': '¿Cómo obtener la URL?',
   'home.technicalDetails': 'Detalles técnicos',
+  'home.expandGif': 'Ampliar demostración',
+  'home.clickToExpand': 'Haz clic en el GIF para ampliar',
 };

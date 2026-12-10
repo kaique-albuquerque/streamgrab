@@ -9,6 +9,7 @@ import {
 } from '../shared.js';
 import { canPreviewSource, syncWelcome } from '../video-tab-dom.js';
 import { t } from '../i18n/index.js';
+import { openGifLightbox } from '../gif-lightbox.js';
 
 export function createTabEvents({ appState, enqueueForTab, cancelTabDownload, analyzeTab, previewPlayer }) {
   function wireTabEvents(state) {
@@ -56,6 +57,12 @@ export function createTabEvents({ appState, enqueueForTab, cancelTabDownload, an
     // Boas-vindas: abre o modal "Como obter a URL" (tutorial-modals) via evento.
     state.panel?.querySelector?.('[data-action="urlHelp"]')?.addEventListener('click', () => {
       document.dispatchEvent(new CustomEvent('streamgrab:url-help'));
+    });
+
+    // Boas-vindas: clique no GIF abre o lightbox em tamanho grande.
+    state.panel?.querySelector?.('[data-action="expandGif"]')?.addEventListener('click', () => {
+      const img = state.panel.querySelector('.home-welcome-media img');
+      openGifLightbox({ src: img?.getAttribute('src') || '../assets/download_platform.gif', alt: img?.alt || '' });
     });
 
     // SPEC-06: pré-visualizar o trecho antes de baixar
