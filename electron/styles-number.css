@@ -1,0 +1,52 @@
+/* styles-number.css — slider + chip sobre <input type="number"> (custom-number.js) */
+
+/* O input numérico vira apenas a fonte de verdade (valor/eventos), sem visual. */
+.custom-number-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.custom-number { display: flex; align-items: center; gap: 12px; width: 100%; }
+.custom-number-bound { flex: none; min-width: 28px; text-align: center; color: var(--muted); font-size: 11px; opacity: 0.75; }
+
+.custom-number-range {
+  -webkit-appearance: none; appearance: none;
+  flex: 1; min-width: 0; height: 22px; background: transparent; cursor: pointer;
+}
+.custom-number-range::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) var(--fill, 0%), var(--line) var(--fill, 0%));
+}
+.custom-number-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 18px; margin-top: -6px; border-radius: 50%;
+  background: var(--panel); border: 2px solid var(--accent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(114, 241, 184, 0.12);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.custom-number-range:hover::-webkit-slider-thumb,
+.custom-number-range:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.15);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.4), 0 0 0 6px rgba(114, 241, 184, 0.2);
+}
+.custom-number-range::-moz-range-track {
+  height: 6px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) var(--fill, 0%), var(--line) var(--fill, 0%));
+}
+.custom-number-range::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--panel); border: 2px solid var(--accent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+.custom-number-range:focus-visible { outline: none; }
+.custom-number-range:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.custom-number-chip {
+  flex: none; width: 76px; padding: 7px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+  font-family: inherit; font-size: 12.5px; font-weight: 600; text-align: center;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.custom-number-chip:hover { border-color: var(--line-strong); }
+.custom-number-chip:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(114, 241, 184, 0.18); }
+.custom-number-chip:disabled { opacity: 0.45; cursor: not-allowed; }
+/* Sem setinhas nativas no chip (o slider já cobre o ajuste fino). */
+.custom-number-chip::-webkit-outer-spin-button,
+.custom-number-chip::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.custom-number-chip { -moz-appearance: textfield; appearance: textfield; }

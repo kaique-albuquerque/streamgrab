@@ -4,6 +4,7 @@
 
 import { applyTheme } from './shared.js';
 import { t, setLanguage } from './i18n/index.js';
+import { enhanceNumberInput } from './custom-number.js';
 
 export function createSettingsPanel({ dom, onRefreshQueue, onQualityChange }) {
   async function renderSettingsPanel() {
@@ -19,7 +20,11 @@ export function createSettingsPanel({ dom, onRefreshQueue, onQualityChange }) {
       const key = input.dataset.setting;
       const value = settings[key];
       if (input.type === 'checkbox') input.checked = Boolean(value);
-      else if (input.type === 'number') input.value = value == null ? '' : String(value);
+      else if (input.type === 'number') {
+        input.value = value == null ? '' : String(value);
+        // Slider/chip customizados acompanham o valor carregado.
+        enhanceNumberInput(input)?.sync?.();
+      }
       else input.value = value == null ? '' : String(value);
     }
   }

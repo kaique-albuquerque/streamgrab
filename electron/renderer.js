@@ -15,6 +15,7 @@ import { setupHelpFab } from './renderer/bootstrap/help-fab.js';
 import { setupBatchDialog } from './renderer/bootstrap/batch.js';
 import { initI18n } from './renderer/i18n/index.js';
 import { enhanceAllSelects } from './renderer/custom-select.js';
+import { enhanceAllNumberInputs } from './renderer/custom-number.js';
 
 const appState = createAppState();
 const dom = getRendererDom();
@@ -70,11 +71,13 @@ initI18n().catch(() => {});
 // Carrega templates HTML e só então inicializa o app
 loadTemplates().then(() => {
   enhanceAllSelects(document);
+  enhanceAllNumberInputs(document);
   tabsController.addTab();
   panelsController.initializePanels();
 }).catch(() => {
   // Fallback: inicializa mesmo sem templates (já estavam inline)
   enhanceAllSelects(document);
+  enhanceAllNumberInputs(document);
   tabsController.addTab();
   panelsController.initializePanels();
 });
