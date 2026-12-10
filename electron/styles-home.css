@@ -53,6 +53,10 @@
 
 /* URL em destaque */
 .home-url-input { font-size: 15px; padding: 15px 16px; border-radius: 16px; }
+.home-url-input:focus {
+  border-color: var(--accent);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18), 0 0 0 5px rgba(114, 241, 184, 0.2), 0 8px 24px rgba(114, 241, 184, 0.08);
+}
 .home-url-prompt .prompt-title { font-size: 13px; }
 
 /* CTA de download */

@@ -2,19 +2,28 @@
             <div class="prompt-list">
               <label class="prompt home-url-prompt">
                 <span class="prompt-title" data-i18n="tab.urlLabel">URL do vídeo/playlist:</span>
-                <input data-field="url" class="home-url-input" placeholder="Cole a URL aqui" data-i18n-attr="placeholder:tab.urlPlaceholder" />
+                <span class="field-icon-wrap">
+                  <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+                  <input data-field="url" class="home-url-input" placeholder="Cole a URL aqui" data-i18n-attr="placeholder:tab.urlPlaceholder" />
+                </span>
               </label>
 
               <div class="grid2">
                 <label class="prompt">
                   <span class="prompt-title" data-i18n="tab.filenameLabel">Nome do arquivo (sem extensão):</span>
-                  <input data-field="filename" placeholder="video" />
+                  <span class="field-icon-wrap">
+                    <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 1 14 2h1a2 2 0 0 1 2 2v7.586a2 2 0 0 0 .586 1.414l4.707 4.707A1 1 0 0 1 21.707 19.414l-1.414 1.414a1 1 0 0 1-1.414 0L14.172 16.12A2 2 0 0 0 12.758 15.54H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8.586z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>
+                    <input data-field="filename" placeholder="video" />
+                  </span>
                 </label>
 
                 <label class="prompt">
                   <span class="prompt-title" data-i18n="tab.outputDirLabel">Pasta de saída (Enter = Downloads):</span>
                   <div class="inline-row">
-                    <input data-field="outputDir" placeholder="Downloads" />
+                    <span class="field-icon-wrap">
+                      <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></span>
+                      <input data-field="outputDir" placeholder="Downloads" />
+                    </span>
                     <button data-action="pickDir" class="button button-ghost" type="button" data-i18n="common.choose">Escolher</button>
                   </div>
                 </label>

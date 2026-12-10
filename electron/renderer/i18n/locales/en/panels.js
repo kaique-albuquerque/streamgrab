@@ -24,7 +24,7 @@ export const en_panels = {
   'history.clear': 'Clear history',
   'history.exportCsv': '📤 CSV',
   'history.exportJson': '📤 JSON',
-  'history.searchPlaceholder': '🔍 Search by title, URL, provider or format...',
+  'history.searchPlaceholder': 'Search by title, URL, provider or format...',
   'history.periodAll': '📅 All',
   'history.period24h': 'Last 24h',
   'history.period7d': 'Last week',

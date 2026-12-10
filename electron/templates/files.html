@@ -9,18 +9,27 @@
         <div class="card files-form">
           <label class="prompt">
             <span class="prompt-title" data-i18n="files.urlLabel">URL do arquivo:</span>
-            <input id="fileUrl" type="url" placeholder="https://exemplo.com/arquivo.zip" data-i18n-attr="placeholder:files.urlPlaceholder" />
+            <span class="field-icon-wrap">
+              <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+              <input id="fileUrl" type="url" placeholder="https://exemplo.com/arquivo.zip" data-i18n-attr="placeholder:files.urlPlaceholder" />
+            </span>
           </label>
           <label class="prompt">
             <span class="prompt-title" data-i18n="files.outputDirLabel">Pasta de saída:</span>
             <div class="inline-row">
-              <input id="fileOutputDir" placeholder="Downloads" />
+              <span class="field-icon-wrap">
+                <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></span>
+                <input id="fileOutputDir" placeholder="Downloads" />
+              </span>
               <button id="filePickDirBtn" class="button button-ghost" type="button" data-i18n="common.choose">Escolher</button>
             </div>
           </label>
           <label class="prompt">
             <span class="prompt-title" data-i18n="files.nameLabel">Nome do arquivo:</span>
-            <input id="fileName" placeholder="arquivo.bin" data-i18n-attr="placeholder:files.namePlaceholder" />
+            <span class="field-icon-wrap">
+              <span class="field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 1 14 2h1a2 2 0 0 1 2 2v7.586a2 2 0 0 0 .586 1.414l4.707 4.707A1 1 0 0 1 21.707 19.414l-1.414 1.414a1 1 0 0 1-1.414 0L14.172 16.12A2 2 0 0 0 12.758 15.54H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8.586z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>
+              <input id="fileName" placeholder="arquivo.bin" data-i18n-attr="placeholder:files.namePlaceholder" />
+            </span>
           </label>
 
           <label class="prompt">

@@ -1,26 +1,4 @@
-/* styles-forms.css — inputs, buttons, toggles, grid, hint */
-input[type="text"],
-input:not([type]) {
-  width: 100%;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: rgba(5, 10, 15, 0.92);
-  color: var(--text);
-  padding: 13px 14px;
-  outline: none;
-  font: inherit;
-}
-
-body[data-theme="light"] input[type="text"],
-body[data-theme="light"] input:not([type]) {
-  background: rgba(255, 255, 255, 0.96);
-  color: #102033;
-}
-
-input:focus {
-  border-color: rgba(114, 241, 184, 0.45);
-  box-shadow: 0 0 0 4px rgba(114, 241, 184, 0.08);
-}
+/* styles-forms.css — buttons, toggles, grid, hint (campos de texto: styles-fields.css) */
 
 .grid2 {
   display: grid;
