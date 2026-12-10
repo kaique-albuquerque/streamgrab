@@ -5,6 +5,7 @@
 import { applyTheme } from './shared.js';
 import { t, setLanguage } from './i18n/index.js';
 import { enhanceNumberInput } from './custom-number.js';
+import { showToast } from './toast.js';
 
 export function createSettingsPanel({ dom, onRefreshQueue, onQualityChange }) {
   async function renderSettingsPanel() {
@@ -24,6 +25,12 @@ export function createSettingsPanel({ dom, onRefreshQueue, onQualityChange }) {
         input.value = value == null ? '' : String(value);
         // Slider/chip customizados acompanham o valor carregado.
         enhanceNumberInput(input)?.sync?.();
+      }
+      else if (key === 'defaultQuality') {
+        // Arquivos antigos podem ter '' (campo livre): o menu assume 'best'.
+        const valid = ['best', '1080p', '720p', '480p', '360p', 'lowest'];
+        input.value = valid.includes(value) ? value : 'best';
+        input._customSelectHandle?.sync?.();
       }
       else input.value = value == null ? '' : String(value);
     }
@@ -62,13 +69,16 @@ export function createSettingsPanel({ dom, onRefreshQueue, onQualityChange }) {
       if (partial.language) await setLanguage(partial.language);
       if (partial.defaultQuality) onQualityChange?.(partial.defaultQuality);
       settingsStatus(t('settings.saved'));
+      showToast(t('settings.saved'), { kind: 'success' });
       if (partial.theme === 'light' || partial.theme === 'dark') {
         localStorage.setItem('vd-theme', partial.theme);
         applyTheme(partial.theme, dom.themeLabel);
       }
       onRefreshQueue?.();
     } else {
-      settingsStatus(res?.error || t('settings.saveFailed'), false);
+      const message = res?.error || t('settings.saveFailed');
+      settingsStatus(message, false);
+      showToast(message, { kind: 'error' });
     }
   }
 
@@ -76,6 +86,7 @@ export function createSettingsPanel({ dom, onRefreshQueue, onQualityChange }) {
     await window.api.settingsReset();
     await renderSettingsPanel();
     settingsStatus(t('settings.resetDone'));
+    showToast(t('settings.resetDone'), { kind: 'success' });
   }
 
   async function pickDir() {

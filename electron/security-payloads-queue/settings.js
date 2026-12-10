@@ -6,8 +6,10 @@ import { isSafeAbsolutePath } from '../security-primitives.js';
 import { isKnownModel } from '../../src/transcribe/model-manager.js';
 import { isKnownTranslateModel } from '../../src/translate/model-manager.js';
 import { isDefaultQuality } from '../../src/core/settings/default-quality.js';
+import { isSupportedLanguage, normalizeLanguageCode } from '../../src/core/settings/language.js';
 
 const SETTINGS_KEYS = new Set([
+  'language',
   'defaultDir',
   'maxConcurrentDownloads',
   'turbo',
@@ -85,7 +87,13 @@ export function validateSettingsPayload(payload = {}) {
     } else if (key === 'translateCharsPerSecond') {
       if (!isIntInRange(value, 10, 40)) return null;
       clean[key] = value;
+    } else if (key === 'language') {
+      if (!isSupportedLanguage(value)) return null;
+      clean[key] = normalizeLanguageCode(value);
     } else if (key === 'defaultQuality') {
+      // Vazio = arquivo antigo do campo livre: ignora a chave em vez de
+      // rejeitar o payload inteiro (o select assume 'best' ao renderizar).
+      if (value === '') continue;
       if (!isDefaultQuality(value)) return null;
       clean[key] = value;
     } else if (key === 'transcribeLang') {
