@@ -61,6 +61,7 @@ export function registerConvertStartHandler() {
       const { convertToMkv } = await import('../../src/convert/index.js');
       const result = await convertToMkv({
         inputPath: payload.inputPath,
+        targetContainer: payload.targetContainer,
         signal: abort.signal,
         onProgress: (p) => broadcast('convert:progress', { jobId, ...p }),
         onLog: (line) => broadcast('convert:log', { jobId, line }),

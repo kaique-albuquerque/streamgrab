@@ -26,7 +26,12 @@ export function validateConvertPayload(payload = {}) {
     return null;
   }
 
-  return { inputPath };
+  const rawTarget = typeof payload?.targetContainer === 'string'
+    ? payload.targetContainer.trim().toLowerCase()
+    : '';
+  const targetContainer = rawTarget === 'mp4' ? 'mp4' : 'mkv';
+
+  return { inputPath, targetContainer };
 }
 
 /** Valida o payload de `convert:cancel` (jobId). */

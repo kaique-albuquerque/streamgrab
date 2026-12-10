@@ -21,6 +21,8 @@ const SHORTEN_HINT = 'encurte';
  * @param {object} params.doc - Documento do `parseSrt` (não usado, mas mantido
  *   para o chamador ter o contexto completo)
  * @param {Function} params.chat - `chat({ system, user, schema })` → objeto
+ * @param {string} [params.sourceLang='en'] - Idioma de origem do .srt
+ * @param {string} [params.targetLang='pt'] - Idioma de destino
  * @param {number} [params.charsPerSecond=17] - Alvo de leitura
  * @param {Function} [params.onProgress]
  * @param {Function} [params.onLog]
@@ -30,6 +32,8 @@ export async function translateSrt({
   cues,
   doc: _doc,
   chat,
+  sourceLang = 'en',
+  targetLang = 'pt',
   charsPerSecond = 17,
   onProgress,
   onLog,
@@ -38,7 +42,7 @@ export async function translateSrt({
   const totalBlocks = blocks.length;
   const translated = {};
 
-  const system = buildSystemPrompt({ targetLang: 'pt', charsPerSecond });
+  const system = buildSystemPrompt({ sourceLang, targetLang, charsPerSecond });
   const schema = buildSchema();
 
   for (let i = 0; i < blocks.length; i++) {

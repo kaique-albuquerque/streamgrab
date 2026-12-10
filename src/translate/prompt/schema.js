@@ -21,17 +21,22 @@ export function buildSchema() {
   };
 }
 
+import { languageName, normalizeTranslateLanguage, DEFAULT_SOURCE_LANGUAGE } from '../languages.js';
+
 /**
  * System prompt: instrui a tradução condensada com o alvo de leitura.
  *
  * @param {object} params
- * @param {string} params.targetLang - Idioma de destino (ex.: 'pt')
+ * @param {string} [params.sourceLang='en'] - Idioma de origem do .srt
+ * @param {string} [params.targetLang='pt'] - Idioma de destino
  * @param {number} params.charsPerSecond - Alvo de caracteres por segundo
  * @returns {string} System prompt
  */
-export function buildSystemPrompt({ targetLang = 'pt', charsPerSecond = 17 } = {}) {
+export function buildSystemPrompt({ sourceLang = DEFAULT_SOURCE_LANGUAGE, targetLang = 'pt', charsPerSecond = 17 } = {}) {
+  const from = languageName(normalizeTranslateLanguage(sourceLang, DEFAULT_SOURCE_LANGUAGE));
+  const to = languageName(normalizeTranslateLanguage(targetLang));
   return [
-    `Você é um tradutor profissional de legendas. Traduza do inglês para ${targetLang}.`,
+    `Você é um tradutor profissional de legendas. Traduza do ${from} para ${to}.`,
     `Regras: mantenha nomes próprios, gírias e pronomes coerentes com o contexto do bloco.`,
     `Cada legenda deve caber no tempo de leitura: no máximo ${charsPerSecond} caracteres por segundo de duração.`,
     `Se a tradução fiel estourar o alvo, condense dizendo a mesma coisa com menos caracteres — nunca trunque.`,

@@ -26,7 +26,10 @@ function renderHead(job, doc) {
   const sub = doc.createElement('div');
   sub.className = 'queue-item-url';
   const stage = job.status === 'running' ? translateStageLabel(job.stage) || job.stage || '' : '';
-  sub.textContent = stage || '';
+  const pair = job.sourceLang && job.targetLang
+    ? `${String(job.sourceLang).toUpperCase()} → ${String(job.targetLang).toUpperCase()}`
+    : '';
+  sub.textContent = [pair, stage].filter(Boolean).join(' · ');
   wrap.append(title, sub);
 
   const pill = doc.createElement('span');

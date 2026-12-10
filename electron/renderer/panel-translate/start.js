@@ -17,11 +17,13 @@ export function createTranslateActions({ api, doc, jobs, renderList }) {
 
   async function start() {
     const model = doc.getElementById('translateModelSelect')?.value || 'qwen3-4b';
+    const sourceLang = doc.getElementById('translateSourceLang')?.value || 'en';
+    const targetLang = doc.getElementById('translateTargetLang')?.value || 'pt';
     const srtPath = await api().pickSubtitleFile();
     if (!srtPath) return;
 
     hint(t('translate.enqueuing'));
-    const res = await api().translateStart({ srtPath, model, targetLang: 'pt' });
+    const res = await api().translateStart({ srtPath, model, sourceLang, targetLang });
     if (!res?.ok) {
       hint(res?.error?.message || t('translate.startFailed'), true);
       return;

@@ -17,11 +17,12 @@ export const DEFAULT_CHARS_PER_SECOND = 17;
 export { createJsonJobStorage, JOB_STATUS };
 
 /** Cria o job de tradução a partir dos params recebidos. */
-function makeTranslateJob(ctx, { srtPath, targetLang = 'pt', model = DEFAULT_TRANSLATE_MODEL, charsPerSecond = DEFAULT_CHARS_PER_SECOND } = {}) {
+function makeTranslateJob(ctx, { srtPath, sourceLang = 'en', targetLang = 'pt', model = DEFAULT_TRANSLATE_MODEL, charsPerSecond = DEFAULT_CHARS_PER_SECOND } = {}) {
   ctx.idCounter++;
   return {
     jobId: `tl_${ctx.now().toString(36)}_${ctx.idCounter}`,
     srtPath,
+    sourceLang,
     targetLang,
     model: isKnownTranslateModel(model) ? model : DEFAULT_TRANSLATE_MODEL,
     charsPerSecond: Number.isFinite(charsPerSecond) ? charsPerSecond : DEFAULT_CHARS_PER_SECOND,
@@ -43,9 +44,9 @@ function makeTranslateJob(ctx, { srtPath, targetLang = 'pt', model = DEFAULT_TRA
  * Runner padrão: chama `translateSubtitle` e converte o resultado no formato
  * que o núcleo espera (`{ files, engine }`).
  */
-export async function defaultTranslateRunner({ srtPath, targetLang, model, charsPerSecond, signal, onProgress, onLog }) {
+export async function defaultTranslateRunner({ srtPath, sourceLang, targetLang, model, charsPerSecond, signal, onProgress, onLog }) {
   const { translateSubtitle } = await import('./index.js');
-  const result = await translateSubtitle({ srtPath, targetLang, model, charsPerSecond, signal, onProgress, onLog });
+  const result = await translateSubtitle({ srtPath, sourceLang, targetLang, model, charsPerSecond, signal, onProgress, onLog });
   return {
     files: [{ path: result.outputPath, format: 'srt', size: 0 }],
     engine: 'llama-cpp',
@@ -58,6 +59,7 @@ function makeTranslateRunner(ctx) {
   return ({ job, signal, onProgress, onLog }) =>
     (ctx.runner || defaultTranslateRunner)({
       srtPath: job.srtPath,
+      sourceLang: job.sourceLang,
       targetLang: job.targetLang,
       model: job.model,
       charsPerSecond: job.charsPerSecond,

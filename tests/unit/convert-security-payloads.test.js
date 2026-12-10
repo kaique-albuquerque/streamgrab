@@ -31,7 +31,7 @@ function tmpFile(name) {
 
 test('aceita .mp4 absoluto existente', () => {
   const p = tmpFile('a.mp4');
-  assert.deepEqual(validateConvertPayload({ inputPath: p }), { inputPath: p });
+  assert.deepEqual(validateConvertPayload({ inputPath: p }), { inputPath: p, targetContainer: 'mkv' });
 });
 
 test('rejeita extensao nao-video', () => {

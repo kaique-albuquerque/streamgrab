@@ -2,8 +2,15 @@
 
 export const pt_extras = {
   'translate.title': 'Traduzir legendas',
-  'translate.hint': 'Arquivo .srt em inglês → legenda em português, 100% local.',
+  'translate.hint': 'Traduza um .srt entre português, inglês, espanhol, francês e italiano — 100% local.',
   'translate.model': 'Modelo',
+  'translate.sourceLang': 'Idioma de origem',
+  'translate.targetLang': 'Idioma de destino',
+  'translate.langPt': 'Português',
+  'translate.langEn': 'Inglês',
+  'translate.langEs': 'Espanhol',
+  'translate.langFr': 'Francês',
+  'translate.langIt': 'Italiano',
   'translate.downloadModel': 'Baixar modelo',
   'translate.deleteModel': 'Excluir modelo',
   'translate.start': '🌐 Selecionar .srt e traduzir',

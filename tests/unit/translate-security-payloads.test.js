@@ -35,7 +35,15 @@ test('rejeita caminho inexistente', () => {
 test('aceita payload valido e normaliza targetLang', () => {
   const srtReal = makeSrt();
   const p = validateTranslateStartPayload({ srtPath: srtReal, model: 'qwen3-4b', targetLang: 'PT' });
-  assert.deepEqual(p, { srtPath: srtReal, model: 'qwen3-4b', targetLang: 'pt' });
+  assert.deepEqual(p, { srtPath: srtReal, model: 'qwen3-4b', sourceLang: 'en', targetLang: 'pt' });
+});
+
+test('aceita origem e destino variados (pt/en/es/fr/it)', () => {
+  const srtReal = makeSrt();
+  const p = validateTranslateStartPayload({ srtPath: srtReal, model: 'qwen3-4b', sourceLang: 'fr', targetLang: 'es' });
+  assert.equal(p.sourceLang, 'fr');
+  assert.equal(p.targetLang, 'es');
+  assert.equal(validateTranslateStartPayload({ srtPath: srtReal, model: 'qwen3-4b', sourceLang: 'de', targetLang: 'pt' }), null);
 });
 
 test('rejeita modelo fora do catalogo', () => {
