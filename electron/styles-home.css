@@ -1,0 +1,79 @@
+/* styles-home.css — nova página inicial: marca, stepper, boas-vindas, CTA, log recolhido */
+
+/* Marca limpa no topo (substitui a caixa ASCII técnica) */
+.brand-mark { display: flex; align-items: center; gap: 10px; }
+.brand-logo {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 10px; font-size: 14px;
+  color: #03150e; background: linear-gradient(135deg, var(--accent), #9bfccf);
+  box-shadow: 0 6px 18px rgba(114, 241, 184, 0.25);
+}
+.brand-name { font-size: 20px; font-weight: 800; letter-spacing: 0.02em; }
+
+/* Stepper de 3 etapas no topo da aba */
+.home-stepper {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 0 16px; padding: 0; list-style: none;
+}
+.home-step {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--muted); font-size: 13px; font-weight: 600;
+  transition: color 0.2s ease;
+}
+.home-step + .home-step::before {
+  content: ""; width: 28px; height: 2px; border-radius: 999px;
+  background: var(--line); margin-right: 2px;
+}
+.home-step-index {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 1px solid var(--line-strong); background: var(--panel-2);
+  color: var(--muted); font-size: 12px; font-weight: 700;
+  transition: all 0.2s ease;
+}
+.home-step.is-active { color: var(--text); }
+.home-step.is-active .home-step-index {
+  border-color: var(--accent); color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(114, 241, 184, 0.14);
+}
+.home-step.is-done { color: var(--accent); }
+.home-step.is-done .home-step-index {
+  border-color: var(--accent); background: var(--accent); color: #03150e;
+}
+
+/* Boas-vindas (aba vazia): GIF + orientação curta */
+.home-welcome { display: flex; gap: 20px; align-items: center; margin-bottom: 16px; }
+.home-welcome-media { flex: none; width: 300px; max-width: 42%; }
+.home-welcome-media img {
+  width: 100%; height: auto; display: block; border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.home-welcome-text h3 { margin: 0 0 8px; font-size: 17px; }
+.home-welcome-text p { margin: 0 0 14px; color: var(--muted); line-height: 1.55; }
+
+/* URL em destaque */
+.home-url-input { font-size: 15px; padding: 15px 16px; border-radius: 16px; }
+.home-url-prompt .prompt-title { font-size: 13px; }
+
+/* CTA de download */
+.home-download-row { margin-bottom: 16px; }
+.home-download-btn { flex: 1; padding: 15px 20px; font-size: 15px; border-radius: 16px; }
+
+/* Linha discreta de modo/saída (substitui os meta-cards da sidebar) */
+.home-status-line { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.home-status-line strong { color: var(--text); }
+
+/* Log técnico recolhido */
+.home-log-details { margin-top: 12px; }
+.home-log-details summary {
+  cursor: pointer; color: var(--muted); font-size: 12px; font-weight: 600;
+  padding: 6px 0; user-select: none;
+}
+.home-log-details summary:hover { color: var(--text); }
+
+@media (max-width: 760px) {
+  .home-welcome { flex-direction: column; align-items: stretch; }
+  .home-welcome-media { width: 100%; max-width: none; }
+  .home-step { font-size: 12px; }
+  .home-step + .home-step::before { width: 14px; }
+}
