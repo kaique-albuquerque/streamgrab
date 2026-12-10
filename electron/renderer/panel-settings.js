@@ -7,7 +7,7 @@ import { t, setLanguage } from './i18n/index.js';
 import { enhanceNumberInput } from './custom-number.js';
 import { showToast } from './toast.js';
 
-export function createSettingsPanel({ dom, onRefreshQueue, onQualityChange }) {
+export function createSettingsPanel({ dom, onRefreshQueue, onQualityChange, onContainerChange }) {
   async function renderSettingsPanel() {
     const form = document.getElementById('settingsForm');
     if (!form) return;
@@ -68,6 +68,7 @@ export function createSettingsPanel({ dom, onRefreshQueue, onQualityChange }) {
       // dispara streamgrab:language-changed para os painéis re-renderizarem.
       if (partial.language) await setLanguage(partial.language);
       if (partial.defaultQuality) onQualityChange?.(partial.defaultQuality);
+      if (partial.videoContainer) onContainerChange?.(partial.videoContainer);
       settingsStatus(t('settings.saved'));
       showToast(t('settings.saved'), { kind: 'success' });
       if (partial.theme === 'light' || partial.theme === 'dark') {

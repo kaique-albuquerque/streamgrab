@@ -45,9 +45,10 @@ window.api.resolvePaths().then(({ defaultDownloads }) => {
   tabsController.setDefaultOutputDir(defaultDownloads || '');
 });
 
-// Preferência de qualidade padrão (settings) para pré-selecionar a variante.
+// Preferências de settings para pré-seleção (qualidade e formato do vídeo).
 window.api.settingsGet().then((settings) => {
   tabsController.setDefaultQuality(settings?.defaultQuality || 'best');
+  tabsController.setVideoContainer(settings?.videoContainer || 'mp4');
 }).catch(() => {});
 
 window.api.onQueueEvent(({ event, payload }) => {

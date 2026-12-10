@@ -66,7 +66,7 @@ export function syncWelcome(state) {
   welcome.hidden = hasUrl || hasAnalysis;
 }
 
-export function createTabState({ id, tabButton, closeBtn, panel, fields }) {
+export function createTabState({ id, tabButton, closeBtn, panel, fields, videoContainer = 'mp4' }) {
   return {
     id,
     taskId: id,
@@ -74,6 +74,7 @@ export function createTabState({ id, tabButton, closeBtn, panel, fields }) {
     closeBtn,
     panel,
     fields,
+    videoContainer,
     selectedQuality: null,
     selectedVariantUri: '',
     qualities: [],

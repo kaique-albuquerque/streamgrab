@@ -5,6 +5,7 @@ export function createAppState() {
     counter: 1,
     defaultOutputDir: '',
     defaultQuality: 'best',
+    videoContainer: 'mp4',
     activeTabId: '',
   };
 }

@@ -24,6 +24,9 @@ export function resolvePreferredExtension(state) {
   // (ex: webm para VP9) que o yt-dlp reporta.
   const st = String(state.media?.sourceType || '').toLowerCase();
   if (st === 'youtube' || st === 'social' || st === 'ytdlp') return '.mp4';
+  // Preferência do usuário (settings.videoContainer): mp4 | mkv.
+  const preferred = String(state.videoContainer || '').trim().toLowerCase();
+  if (preferred === 'mp4' || preferred === 'mkv') return `.${preferred}`;
   const container = String(state.media?.container || '').trim().toLowerCase();
   if (container && /^[a-z0-9]{1,12}$/.test(container)) return `.${container}`;
   return detectExtensionFromUrl(state.selectedQuality || state.sourceUrl || state.fields.url.value.trim()) || '.mp4';

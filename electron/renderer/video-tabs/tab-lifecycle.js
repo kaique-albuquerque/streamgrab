@@ -43,7 +43,7 @@ export function createTabLifecycle({ appState, dom, wireTabEvents }) {
       if (copyFrom.fields.turbo?.checked) fields.turbo.checked = true;
     }
 
-    const state = createTabState({ id, tabButton, closeBtn, panel, fields });
+    const state = createTabState({ id, tabButton, closeBtn, panel, fields, videoContainer: appState.videoContainer });
     wireTabEvents(state);
 
     appState.tabs.set(id, state);
