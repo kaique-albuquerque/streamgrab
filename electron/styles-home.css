@@ -8,7 +8,7 @@
   color: #03150e; background: linear-gradient(135deg, var(--accent), #9bfccf);
   box-shadow: 0 6px 18px rgba(114, 241, 184, 0.25);
 }
-.brand-name { font-size: 20px; font-weight: 800; letter-spacing: 0.02em; }
+.brand-name { font-size: 20px; font-weight: 800; letter-spacing: 0.02em; color: var(--text); }
 
 /* Stepper de 3 etapas no topo da aba */
 .home-stepper {
