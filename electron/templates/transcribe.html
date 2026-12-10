@@ -9,125 +9,130 @@
           </div>
         </div>
 
-        <!-- Status do engine -->
-        <div class="card transcribe-status-card">
-          <div class="transcribe-status-row">
-            <div>
-              <strong data-i18n="transcribe.engine">Engine de transcrição</strong>
-              <p class="hint-line" id="transcribeEngineInfo" data-i18n="transcribe.checking">Verificando...</p>
-            </div>
-            <span id="transcribeEngineBadge" class="job-state" data-state="queued">...</span>
-          </div>
-        </div>
+        <nav class="tools-tabs" role="tablist" aria-label="Ferramentas">
+          <button class="tools-tab active" type="button" role="tab" data-tool-tab="transcribe" aria-selected="true" data-i18n="tools.transcribe">🎙️ Transcrever</button>
+          <button class="tools-tab" type="button" role="tab" data-tool-tab="translate" aria-selected="false" data-i18n="tools.translate">🌐 Traduzir</button>
+          <button class="tools-tab" type="button" role="tab" data-tool-tab="convert" aria-selected="false" data-i18n="tools.convert">🔄 Converter</button>
+        </nav>
 
-        <!-- Modelos Whisper (catálogo) -->
-        <div class="card transcribe-status-card">
-          <div class="transcribe-status-row">
-            <div>
-              <strong data-i18n="transcribe.models">Modelos Whisper</strong>
-              <p class="hint-line" id="transcribeModelsHint" data-i18n="transcribe.modelsHint">
-                Baixe um modelo por vez. Modelos maiores transcrevem melhor e demoram mais.
-              </p>
+        <div id="tool-panel-transcribe" class="tool-panel">
+          <!-- Status do engine -->
+          <div class="card transcribe-status-card">
+            <div class="transcribe-status-row">
+              <div>
+                <strong data-i18n="transcribe.engine">Engine de transcrição</strong>
+                <p class="hint-line" id="transcribeEngineInfo" data-i18n="transcribe.checking">Verificando...</p>
+              </div>
+              <span id="transcribeEngineBadge" class="job-state" data-state="queued">...</span>
             </div>
           </div>
-          <ul id="transcribeModelList" class="transcribe-model-list"></ul>
-        </div>
 
-        <!-- Nova transcrição -->
-        <div class="card transcribe-new-card">
-          <strong data-i18n="transcribe.new">Nova transcrição</strong>
-          <div class="transcribe-options">
-            <label class="transcribe-field">
-              <span data-i18n="transcribe.language">Idioma</span>
-              <select id="transcribeLanguage" class="sort-select">
-                <option value="pt" selected data-i18n="transcribe.langPt">Português</option>
-                <option value="en" data-i18n="transcribe.langEn">Inglês</option>
-                <option value="es" data-i18n="transcribe.langEs">Espanhol</option>
-                <option value="fr" data-i18n="transcribe.langFr">Francês</option>
-                <option value="de" data-i18n="transcribe.langDe">Alemão</option>
-                <option value="it" data-i18n="transcribe.langIt">Italiano</option>
-                <option value="ja" data-i18n="transcribe.langJa">Japonês</option>
-                <option value="auto" data-i18n="transcribe.langAuto">Detectar automaticamente</option>
-              </select>
-            </label>
-            <label class="transcribe-field">
-              <span data-i18n="transcribe.model">Modelo</span>
-              <select id="transcribeModelSelect" class="sort-select"></select>
-            </label>
-            <div class="transcribe-field">
-              <span data-i18n="transcribe.outputs">Saídas</span>
-              <div class="transcribe-formats">
-                <label><input type="checkbox" id="transcribeFmtTxt" checked /> .txt</label>
-                <label><input type="checkbox" id="transcribeFmtMd" checked /> .md</label>
-                <label><input type="checkbox" id="transcribeFmtSrt" /> .srt</label>
+          <!-- Modelos Whisper (catálogo) -->
+          <div class="card transcribe-status-card">
+            <div class="transcribe-status-row">
+              <div>
+                <strong data-i18n="transcribe.models">Modelos Whisper</strong>
+                <p class="hint-line" id="transcribeModelsHint" data-i18n="transcribe.modelsHint">
+                  Baixe um modelo por vez. Modelos maiores transcrevem melhor e demoram mais.
+                </p>
               </div>
             </div>
+            <ul id="transcribeModelList" class="transcribe-model-list"></ul>
           </div>
-          <button id="transcribeStartBtn" class="button button-primary" type="button" data-i18n="transcribe.start">
-            🎬 Selecionar vídeo e transcrever
-          </button>
-          <p class="hint-line" id="transcribeNewHint" hidden></p>
-        </div>
 
-        <!-- Lista de jobs -->
-        <div id="transcribeList" class="queue-list"></div>
-        <div id="transcribeEmpty" class="empty-state" data-i18n="transcribe.empty">Nenhuma transcrição ainda. Selecione um vídeo para começar.</div>
-
-        <!-- Converter vídeo para MKV (SPEC-12) -->
-        <div class="card transcribe-new-card">
-          <strong data-i18n="convert.title">Converter vídeo para MKV</strong>
-          <p class="hint-line" data-i18n="convert.hint">Pega um vídeo do seu computador e gera um .mkv (sem re-encodar).</p>
-          <button id="convertStartBtn" class="button button-primary" type="button" data-i18n="convert.start">
-            📁 Selecionar vídeo e converter
-          </button>
-          <button id="convertCancelBtn" class="button button-ghost" type="button" hidden data-i18n="common.cancel">Cancelar</button>
-          <p class="hint-line" id="convertHint" hidden></p>
-          <p class="hint-line" id="convertPercent"></p>
-        </div>
-
-        <!-- Tradução de legendas (SPEC-10) -->
-        <div class="card transcribe-new-card">
-          <strong data-i18n="translate.title">Traduzir legendas</strong>
-          <p class="hint-line" data-i18n="translate.hint">Traduza um .srt entre português, inglês, espanhol, francês e italiano — 100% local.</p>
-          <div class="transcribe-options">
-            <label class="transcribe-field">
-              <span data-i18n="translate.sourceLang">Idioma de origem</span>
-              <select id="translateSourceLang" class="sort-select">
-                <option value="pt" data-i18n="translate.langPt">Português</option>
-                <option value="en" selected data-i18n="translate.langEn">Inglês</option>
-                <option value="es" data-i18n="translate.langEs">Espanhol</option>
-                <option value="fr" data-i18n="translate.langFr">Francês</option>
-                <option value="it" data-i18n="translate.langIt">Italiano</option>
-              </select>
-            </label>
-            <label class="transcribe-field">
-              <span data-i18n="translate.targetLang">Idioma de destino</span>
-              <select id="translateTargetLang" class="sort-select">
-                <option value="pt" selected data-i18n="translate.langPt">Português</option>
-                <option value="en" data-i18n="translate.langEn">Inglês</option>
-                <option value="es" data-i18n="translate.langEs">Espanhol</option>
-                <option value="fr" data-i18n="translate.langFr">Francês</option>
-                <option value="it" data-i18n="translate.langIt">Italiano</option>
-              </select>
-            </label>
-            <label class="transcribe-field">
-              <span data-i18n="translate.model">Modelo</span>
-              <select id="translateModelSelect" class="sort-select"></select>
-            </label>
+          <!-- Nova transcrição -->
+          <div class="card transcribe-new-card">
+            <strong data-i18n="transcribe.new">Nova transcrição</strong>
+            <div class="transcribe-options">
+              <label class="transcribe-field">
+                <span data-i18n="transcribe.language">Idioma</span>
+                <select id="transcribeLanguage" class="sort-select">
+                  <option value="pt" selected data-i18n="transcribe.langPt">Português</option><option value="en" data-i18n="transcribe.langEn">Inglês</option><option value="es" data-i18n="transcribe.langEs">Espanhol</option><option value="fr" data-i18n="transcribe.langFr">Francês</option><option value="de" data-i18n="transcribe.langDe">Alemão</option><option value="it" data-i18n="transcribe.langIt">Italiano</option><option value="ja" data-i18n="transcribe.langJa">Japonês</option><option value="auto" data-i18n="transcribe.langAuto">Detectar automaticamente</option>
+                </select>
+              </label>
+              <label class="transcribe-field">
+                <span data-i18n="transcribe.model">Modelo</span>
+                <select id="transcribeModelSelect" class="sort-select"></select>
+              </label>
+              <div class="transcribe-field">
+                <span data-i18n="transcribe.outputs">Saídas</span>
+                <div class="transcribe-formats">
+                  <label><input type="checkbox" id="transcribeFmtTxt" checked /> .txt</label>
+                  <label><input type="checkbox" id="transcribeFmtMd" checked /> .md</label>
+                  <label><input type="checkbox" id="transcribeFmtSrt" /> .srt</label>
+                </div>
+              </div>
+            </div>
+            <button id="transcribeStartBtn" class="button button-primary" type="button" data-i18n="transcribe.start">
+              🎬 Selecionar vídeo e transcrever
+            </button>
+            <p class="hint-line" id="transcribeNewHint" hidden></p>
           </div>
-          <button id="translateModelDownloadBtn" class="button button-ghost" type="button" hidden data-i18n="translate.downloadModel">
-            Baixar modelo
-          </button>
-          <button id="translateModelDeleteBtn" class="button button-ghost" type="button" hidden data-i18n="translate.deleteModel">
-            Excluir modelo
-          </button>
-          <button id="translateStartBtn" class="button button-primary" type="button" data-i18n="translate.start">
-            🌐 Selecionar .srt e traduzir
-          </button>
-          <p class="hint-line" id="translateNewHint" hidden></p>
+
+          <!-- Lista de jobs -->
+          <div id="transcribeList" class="queue-list"></div>
+          <div id="transcribeEmpty" class="empty-state" data-i18n="transcribe.empty">Nenhuma transcrição ainda. Selecione um vídeo para começar.</div>
         </div>
 
-        <!-- Lista de jobs de tradução -->
-        <div id="translateList" class="queue-list"></div>
-        <div id="translateEmpty" class="empty-state" hidden data-i18n="translate.empty">Nenhuma tradução ainda.</div>
+        <div id="tool-panel-translate" class="tool-panel" hidden>
+          <!-- Tradução de legendas (SPEC-10) -->
+          <div class="card transcribe-new-card">
+            <strong data-i18n="translate.title">Traduzir legendas</strong>
+            <p class="hint-line" data-i18n="translate.hint">Traduza um .srt entre português, inglês, espanhol, francês e italiano — 100% local.</p>
+            <div class="transcribe-options">
+              <label class="transcribe-field">
+                <span data-i18n="translate.sourceLang">Idioma de origem</span>
+                <select id="translateSourceLang" class="sort-select">
+                  <option value="pt" data-i18n="translate.langPt">Português</option><option value="en" selected data-i18n="translate.langEn">Inglês</option><option value="es" data-i18n="translate.langEs">Espanhol</option><option value="fr" data-i18n="translate.langFr">Francês</option><option value="it" data-i18n="translate.langIt">Italiano</option>
+                </select>
+              </label>
+              <label class="transcribe-field">
+                <span data-i18n="translate.targetLang">Idioma de destino</span>
+                <select id="translateTargetLang" class="sort-select">
+                  <option value="pt" selected data-i18n="translate.langPt">Português</option><option value="en" data-i18n="translate.langEn">Inglês</option><option value="es" data-i18n="translate.langEs">Espanhol</option><option value="fr" data-i18n="translate.langFr">Francês</option><option value="it" data-i18n="translate.langIt">Italiano</option>
+                </select>
+              </label>
+              <label class="transcribe-field">
+                <span data-i18n="translate.model">Modelo</span>
+                <select id="translateModelSelect" class="sort-select"></select>
+              </label>
+            </div>
+            <button id="translateModelDownloadBtn" class="button button-ghost" type="button" hidden data-i18n="translate.downloadModel">
+              Baixar modelo
+            </button>
+            <button id="translateModelDeleteBtn" class="button button-ghost" type="button" hidden data-i18n="translate.deleteModel">
+              Excluir modelo
+            </button>
+            <button id="translateStartBtn" class="button button-primary" type="button" data-i18n="translate.start">
+              🌐 Selecionar .srt e traduzir
+            </button>
+            <p class="hint-line" id="translateNewHint" hidden></p>
+          </div>
+
+          <!-- Lista de jobs de tradução -->
+          <div id="translateList" class="queue-list"></div>
+          <div id="translateEmpty" class="empty-state" hidden data-i18n="translate.empty">Nenhuma tradução ainda.</div>
+        </div>
+
+        <div id="tool-panel-convert" class="tool-panel" hidden>
+          <!-- Converter vídeo (SPEC-12): MP4 ↔ MKV -->
+          <div class="card transcribe-new-card">
+            <strong data-i18n="convert.title">Converter vídeo</strong>
+            <p class="hint-line" data-i18n="convert.hint">Pega um vídeo do seu computador e gera o outro formato (sem re-encodar).</p>
+            <div class="transcribe-options">
+              <label class="transcribe-field">
+                <span data-i18n="convert.direction">Converter para</span>
+                <select id="convertTarget" class="sort-select">
+                  <option value="mkv" selected data-i18n="convert.toMkv">MKV</option><option value="mp4" data-i18n="convert.toMp4">MP4</option>
+                </select>
+              </label>
+            </div>
+            <button id="convertStartBtn" class="button button-primary" type="button" data-i18n="convert.start">
+              📁 Selecionar vídeo e converter
+            </button>
+            <button id="convertCancelBtn" class="button button-ghost" type="button" hidden data-i18n="common.cancel">Cancelar</button>
+            <p class="hint-line" id="convertHint" hidden></p>
+            <p class="hint-line" id="convertPercent"></p>
+          </div>
+        </div>
       </section>

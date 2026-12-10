@@ -8,6 +8,7 @@ import { refreshEngineStatus } from './engine.js';
 import { createJobsController } from './jobs.js';
 import { createStartTranscription } from './start.js';
 import { createTranscribeEventHandler } from './events.js';
+import { createToolsTabs } from './tools-tabs.js';
 
 export function createTranscribePanel() {
   /** jobId → snapshot do job (espelho do main). */
@@ -24,6 +25,12 @@ export function createTranscribePanel() {
   const { refreshJobs, handleJobAction } = createJobsController({ jobs, jobList });
   const startTranscription = createStartTranscription({ jobs, jobList, modelSection });
   const handleTranscribeEvent = createTranscribeEventHandler({ jobs, jobList, modelSection, refreshJobs });
+  const toolsTabs = createToolsTabs({
+    onSwitch: (name) => {
+      if (name === 'translate') translatePanel.refresh().catch(() => {});
+      if (name === 'transcribe') refreshTranscribePanel().catch(() => {});
+    },
+  });
 
   function ensureWired() {
     if (wired) return;
@@ -40,6 +47,7 @@ export function createTranscribePanel() {
       convertPanel.cancel().catch(() => {});
     });
     modelSection.bind();
+    toolsTabs.bind();
   }
 
   async function refreshTranscribePanel() {
