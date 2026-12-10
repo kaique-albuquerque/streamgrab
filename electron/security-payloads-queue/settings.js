@@ -48,13 +48,15 @@ export function validateSettingsPayload(payload = {}) {
       if (dir && !isSafeAbsolutePath(dir)) return null;
       clean[key] = dir;
     } else if (key === 'maxConcurrentDownloads') {
-      if (!isIntInRange(value, 1, 32)) return null;
+      if (!isIntInRange(value, 1, 16)) continue;
       clean[key] = value;
     } else if (key === 'historyRetentionDays') {
-      if (!isIntInRange(value, 0, 3650)) return null;
+      if (!isIntInRange(value, 0, 3650)) continue;
       clean[key] = value;
     } else if (key === 'turboChunks') {
-      if (!isIntInRange(value, 1, 64)) return null;
+      // Alinhado com slider (1-100) e schema do core; fora da faixa ignora
+      // a chave em vez de rejeitar o payload inteiro.
+      if (!isIntInRange(value, 1, 100)) continue;
       clean[key] = value;
     } else if (key === 'audioExtract') {
       const mode = typeof value === 'string' ? value.trim().toLowerCase() : '';
