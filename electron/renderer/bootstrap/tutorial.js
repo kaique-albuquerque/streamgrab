@@ -15,6 +15,9 @@ export function setupTutorial({ appState }) {
   });
   appState.tutorial = tutorialController;
 
+  // Boas-vindas da aba de vídeo: botão "Como obter a URL?" abre o modal.
+  document.addEventListener('streamgrab:url-help', () => tutorialController.showUrlHelp());
+
   // Inicia o tutorial na primeira execução
   window.api.settingsGet().then((settings) => {
     if (!settings?.tutorialCompleted) {

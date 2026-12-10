@@ -7,7 +7,7 @@ import {
   setActiveStep,
   setStatus,
 } from '../shared.js';
-import { canPreviewSource } from '../video-tab-dom.js';
+import { canPreviewSource, syncWelcome } from '../video-tab-dom.js';
 import { t } from '../i18n/index.js';
 
 export function createTabEvents({ appState, enqueueForTab, cancelTabDownload, analyzeTab, previewPlayer }) {
@@ -15,6 +15,7 @@ export function createTabEvents({ appState, enqueueForTab, cancelTabDownload, an
     const { fields } = state;
 
     fields.url.addEventListener('input', () => {
+      syncWelcome(state);
       if (fields.url.value.trim()) {
         setActiveStep(state, 'url');
         markAllPreviousAsDone(state, 'url');
@@ -50,6 +51,11 @@ export function createTabEvents({ appState, enqueueForTab, cancelTabDownload, an
 
     fields.analyzeBtn.addEventListener('click', async () => {
       await analyzeTab(state);
+    });
+
+    // Boas-vindas: abre o modal "Como obter a URL" (tutorial-modals) via evento.
+    state.panel?.querySelector?.('[data-action="urlHelp"]')?.addEventListener('click', () => {
+      document.dispatchEvent(new CustomEvent('streamgrab:url-help'));
     });
 
     // SPEC-06: pré-visualizar o trecho antes de baixar

@@ -1,7 +1,8 @@
 /** Ciclo de vida das abas de video: criar, ativar e remover. */
 
 import { refreshResolvedOutput, releaseOutput, setStatus, syncMetrics } from '../shared.js';
-import { collectTabFields, createTabState } from '../video-tab-dom.js';
+import { collectTabFields, createTabState, syncWelcome } from '../video-tab-dom.js';
+import { setActiveStep } from '../shared.js';
 import { t } from '../i18n/index.js';
 import { enhanceAllSelects } from '../custom-select.js';
 
@@ -50,6 +51,8 @@ export function createTabLifecycle({ appState, dom, wireTabEvents }) {
     dom.tabPanels.appendChild(panel);
     refreshResolvedOutput(state, appState.defaultOutputDir);
     syncMetrics(state);
+    setActiveStep(state, 'url');
+    syncWelcome(state);
     activateTab(id);
   }
 

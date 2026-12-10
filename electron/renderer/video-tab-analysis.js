@@ -16,6 +16,7 @@ import {
 import { renderMediaInfo, renderQualities, renderAudioSubtitleTracks, syncPreviewButton } from './video-tab-renderers.js';
 import { t } from './i18n/index.js';
 import { pickVariantByDefaultQuality } from '../../src/core/settings/default-quality.js';
+import { syncWelcome } from './video-tab-dom.js';
 
 export function createTabAnalysis({ appState }) {
   async function analyzeTab(state) {
@@ -62,6 +63,8 @@ export function createTabAnalysis({ appState }) {
       state.media = info.media || null;
       state.audioTracks = info.media?.audioTracks || info.audioTracks || [];
       state.subtitleTracks = info.media?.subtitleTracks || info.subtitleTracks || [];
+      syncWelcome(state);
+      if (state.fields.qualitiesCard) state.fields.qualitiesCard.hidden = false;
       renderMediaInfo(state);
       renderAudioSubtitleTracks(state);
 
