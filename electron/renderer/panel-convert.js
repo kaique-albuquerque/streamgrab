@@ -45,7 +45,8 @@ export function createConvertPanel({ api, doc } = {}) {
     hint(t('convert.converting'));
     setPercent(0);
 
-    const res = await apiFn().convertStart({ inputPath });
+    const targetContainer = docRef?.getElementById('convertTarget')?.value || 'mkv';
+    const res = await apiFn().convertStart({ inputPath, targetContainer });
     if (!res?.ok) {
       hint(res?.error?.message || t('convert.failed'), true);
       return;
