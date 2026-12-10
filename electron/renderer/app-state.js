@@ -4,6 +4,7 @@ export function createAppState() {
     activeOutputs: new Map(),
     counter: 1,
     defaultOutputDir: '',
+    defaultQuality: 'best',
     activeTabId: '',
   };
 }

@@ -5,7 +5,7 @@
 import { applyTheme } from './shared.js';
 import { t, setLanguage } from './i18n/index.js';
 
-export function createSettingsPanel({ dom, onRefreshQueue }) {
+export function createSettingsPanel({ dom, onRefreshQueue, onQualityChange }) {
   async function renderSettingsPanel() {
     const form = document.getElementById('settingsForm');
     if (!form) return;
@@ -55,6 +55,7 @@ export function createSettingsPanel({ dom, onRefreshQueue }) {
       // Troca imediata do idioma (sem reiniciar): reaplica data-i18n e
       // dispara streamgrab:language-changed para os painéis re-renderizarem.
       if (partial.language) await setLanguage(partial.language);
+      if (partial.defaultQuality) onQualityChange?.(partial.defaultQuality);
       settingsStatus(t('settings.saved'));
       if (partial.theme === 'light' || partial.theme === 'dark') {
         localStorage.setItem('vd-theme', partial.theme);

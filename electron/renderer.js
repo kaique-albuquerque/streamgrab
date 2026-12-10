@@ -43,6 +43,11 @@ window.api.resolvePaths().then(({ defaultDownloads }) => {
   tabsController.setDefaultOutputDir(defaultDownloads || '');
 });
 
+// Preferência de qualidade padrão (settings) para pré-selecionar a variante.
+window.api.settingsGet().then((settings) => {
+  tabsController.setDefaultQuality(settings?.defaultQuality || 'best');
+}).catch(() => {});
+
 window.api.onQueueEvent(({ event, payload }) => {
   tabsController.handleQueueEvent(event, payload);
   panelsController?.handleQueueEvent(event, payload);

@@ -31,11 +31,16 @@ export function createVideoTabsController({ appState, dom, onQueueRefresh, onHis
     }
   }
 
+  function setDefaultQuality(quality) {
+    appState.defaultQuality = quality || 'best';
+  }
+
   return {
     addTab,
     activateTab,
     handleQueueEvent,
     jobProgress,
     setDefaultOutputDir,
+    setDefaultQuality,
   };
 }

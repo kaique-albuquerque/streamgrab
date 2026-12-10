@@ -16,6 +16,7 @@ import {
   setStatus,
 } from './shared.js';
 import { t } from './i18n/index.js';
+import { pickVariantByDefaultQuality } from '../../src/core/settings/default-quality.js';
 
 export async function enqueueForTab(state, { appState, onQueueRefresh, lockNow }) {
   const url = state.fields.url.value.trim();
@@ -35,7 +36,8 @@ export async function enqueueForTab(state, { appState, onQueueRefresh, lockNow }
   }
 
   if (!state.selectedQuality && state.qualities.length > 0) {
-    state.selectedVariantUri = state.qualities[0].uri;
+    const preferred = pickVariantByDefaultQuality(state.qualities, appState.defaultQuality);
+    state.selectedVariantUri = preferred?.uri || state.qualities[0].uri;
     state.selectedQuality = new URL(state.selectedVariantUri, state.analysisBaseUrl || url).toString();
   }
 

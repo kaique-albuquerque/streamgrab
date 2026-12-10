@@ -15,6 +15,7 @@ import {
 } from './shared.js';
 import { renderMediaInfo, renderQualities, renderAudioSubtitleTracks, syncPreviewButton } from './video-tab-renderers.js';
 import { t } from './i18n/index.js';
+import { pickVariantByDefaultQuality } from '../../src/core/settings/default-quality.js';
 
 export function createTabAnalysis({ appState }) {
   async function analyzeTab(state) {
@@ -66,7 +67,8 @@ export function createTabAnalysis({ appState }) {
 
       if (info.kind === 'master' || info.kind === 'youtube' || info.kind === 'ytdlp') {
         state.qualities = info.variants;
-        state.selectedVariantUri = info.variants[0]?.uri || '';
+        const preferred = pickVariantByDefaultQuality(info.variants, appState.defaultQuality);
+        state.selectedVariantUri = preferred?.uri || info.variants[0]?.uri || '';
         state.selectedQuality = state.selectedVariantUri
           ? new URL(state.selectedVariantUri, state.analysisBaseUrl).toString()
           : null;

@@ -37,6 +37,7 @@ export function createPanelsController({ dom, tabsController }) {
   const settingsPanel = createSettingsPanel({
     dom,
     onRefreshQueue: () => queuePanel.refreshQueuePanel(),
+    onQualityChange: (quality) => tabsController.setDefaultQuality?.(quality),
   });
   const transcribePanel = createTranscribePanel();
   const filesPanel = createFilesPanel();

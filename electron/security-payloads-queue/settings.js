@@ -5,6 +5,7 @@
 import { isSafeAbsolutePath } from '../security-primitives.js';
 import { isKnownModel } from '../../src/transcribe/model-manager.js';
 import { isKnownTranslateModel } from '../../src/translate/model-manager.js';
+import { isDefaultQuality } from '../../src/core/settings/default-quality.js';
 
 const SETTINGS_KEYS = new Set([
   'defaultDir',
@@ -83,6 +84,9 @@ export function validateSettingsPayload(payload = {}) {
       clean[key] = model;
     } else if (key === 'translateCharsPerSecond') {
       if (!isIntInRange(value, 10, 40)) return null;
+      clean[key] = value;
+    } else if (key === 'defaultQuality') {
+      if (!isDefaultQuality(value)) return null;
       clean[key] = value;
     } else if (key === 'transcribeLang') {
       const lang = typeof value === 'string' ? value.trim().toLowerCase() : '';

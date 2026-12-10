@@ -4,6 +4,7 @@
 
 import { DEFAULT_SETTINGS, SCHEMA } from './defaults.js';
 import { isSupportedLanguage, normalizeLanguageCode } from './language.js';
+import { isDefaultQuality } from './default-quality.js';
 
 /** Coage um valor segundo o schema. Retorna `undefined` para chave desconhecida. */
 export function coerce(key, value, current) {
@@ -11,6 +12,9 @@ export function coerce(key, value, current) {
   if (!spec) return undefined; // chave desconhecida: ignorada
   if (key === 'language') {
     return isSupportedLanguage(value) ? normalizeLanguageCode(value) : current;
+  }
+  if (key === 'defaultQuality') {
+    return isDefaultQuality(value) ? value : current;
   }
   let out = value;
   if (spec.type === 'number') {

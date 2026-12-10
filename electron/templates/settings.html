@@ -42,8 +42,16 @@
             <span data-i18n="settings.smartTurbo">Smart Turbo — adapta o paralelismo por baseline</span>
           </label>
           <label class="prompt">
-            <span class="prompt-title" data-i18n="settings.defaultQuality">Qualidade padrão (Enter = melhor disponível):</span>
-            <input data-setting="defaultQuality" placeholder="best" />
+            <span class="prompt-title" data-i18n="settings.defaultQuality">Qualidade padrão:</span>
+            <select data-setting="defaultQuality">
+              <option value="best" data-i18n="settings.qualityBest">Melhor disponível</option>
+              <option value="1080p">1080p</option>
+              <option value="720p">720p</option>
+              <option value="480p">480p</option>
+              <option value="360p">360p</option>
+              <option value="lowest" data-i18n="settings.qualityLowest">Menor disponível</option>
+            </select>
+            <span class="hint-line" data-i18n="settings.qualityHint">Pré-seleciona a variante ao analisar; você pode trocar clicando em outra.</span>
           </label>
           <label class="prompt">
             <span class="prompt-title" data-i18n="settings.videoContainer">Formato do vídeo:</span>

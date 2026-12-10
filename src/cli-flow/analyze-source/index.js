@@ -18,7 +18,7 @@ export const ADAPTER_BASED_SOURCES = new Set(['youtube', 'social']);
  * or `{ earlyReturn: { code, ok, ... } }` if the session should end early.
  */
 export async function analyzeAndChooseSource({
-  answerFn, safeIo, core, headers, forceYouTube, useCurlFlag, legacyFlow,
+  answerFn, safeIo, core, headers, forceYouTube, useCurlFlag, legacyFlow, defaultQuality = 'best',
 }) {
   const parsedUrl = await readInputUrl({ answerFn, safeIo });
   if (!parsedUrl) return { earlyReturn: { code: 1, ok: false } };
@@ -38,12 +38,12 @@ export async function analyzeAndChooseSource({
 
   if (ADAPTER_BASED_SOURCES.has(sourceType)) {
     const result = await analyzeAdapterSource({
-      url, headers, adapter, sourceType, forceYouTube, answerFn, safeIo, core,
+      url, headers, adapter, sourceType, forceYouTube, answerFn, safeIo, core, defaultQuality,
     });
     if (result.earlyReturn) return result;
     ({ adapter, info, targetUrl } = result);
   } else if (sourceType === 'hls' && !useCurlFlag) {
-    const result = await analyzeHlsSource({ url, headers, answerFn, safeIo, useCurlFlag, legacyFlow });
+    const result = await analyzeHlsSource({ url, headers, answerFn, safeIo, useCurlFlag, legacyFlow, defaultQuality });
     if (result.earlyReturn) return result;
     ({ info, targetUrl, useCurlFlag } = result);
   } else if (sourceType === 'dash') {
