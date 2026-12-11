@@ -7,6 +7,7 @@
 
 import { createTranslateActions } from './panel-translate/start.js';
 import { createTranslateModelSection } from './panel-translate/model.js';
+import { createModelDownloadProgress } from './panel-translate/model-progress.js';
 import { clampPercent, renderTranslateItem } from './panel-translate/item.js';
 
 /**
@@ -24,7 +25,13 @@ export function createTranslatePanel({ api, doc } = {}) {
   let wired = false;
 
   const modelSection = createTranslateModelSection({ api: apiFn, doc: docRef });
-  const actions = createTranslateActions({ api: apiFn, doc: docRef, jobs, renderList });
+  const actions = createTranslateActions({
+    api: apiFn,
+    doc: docRef,
+    jobs,
+    renderList,
+    onModelsChanged: () => modelSection.refresh(),
+  });
 
   function renderList() {
     const listEl = docRef?.getElementById('translateList');
@@ -83,7 +90,13 @@ export function createTranslatePanel({ api, doc } = {}) {
     renderList();
   }
 
+  const renderModelDownloadProgress = createModelDownloadProgress(docRef);
+
   function handleEvent(type, data) {
+    if (type === 'model-progress') {
+      renderModelDownloadProgress(data);
+      return;
+    }
     if (type === 'progress') {
       // O broadcast de progresso pode chegar antes do job-list: cria o
       // espelho do job se ainda não existir.

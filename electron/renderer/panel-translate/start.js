@@ -6,7 +6,7 @@ import { translateStateLabel } from '../panel-constants.js';
 import { t } from '../i18n/index.js';
 
 /** Cria as ações do painel de tradução. */
-export function createTranslateActions({ api, doc, jobs, renderList }) {
+export function createTranslateActions({ api, doc, jobs, renderList, onModelsChanged }) {
   function hint(text, isError = false) {
     const el = doc.getElementById('translateNewHint');
     if (!el) return;
@@ -40,6 +40,8 @@ export function createTranslateActions({ api, doc, jobs, renderList }) {
     if (res?.cancelled) hint(t('translate.downloadCancelled'));
     else if (!res?.ok) hint(res?.error?.message || t('translate.downloadFailed'), true);
     else hint('');
+    // Recarrega a lista: o select precisa refletir o novo estado na hora.
+    await onModelsChanged?.().catch(() => {});
   }
 
   async function deleteModel() {
@@ -50,6 +52,7 @@ export function createTranslateActions({ api, doc, jobs, renderList }) {
       return;
     }
     hint(t('translate.modelDeleted', { model }));
+    await onModelsChanged?.().catch(() => {});
   }
 
   return { start, downloadModel, deleteModel, hint, labels: { state: translateStateLabel } };

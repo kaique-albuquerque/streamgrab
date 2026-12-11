@@ -15,6 +15,22 @@ export class MissingIndicesError extends Error {
 }
 
 /**
+ * Índices do bloco ausentes (ou com texto vazio) na resposta, em ordem.
+ *
+ * @param {Array} block - Cues do bloco
+ * @param {object} response - Mapa índice → texto
+ * @returns {number[]}
+ */
+export function findMissingIndices(block, response) {
+  const missing = [];
+  for (const cue of block) {
+    const value = response?.[cue.index];
+    if (typeof value !== 'string' || !value.trim()) missing.push(cue.index);
+  }
+  return missing.sort((a, b) => a - b);
+}
+
+/**
  * Garante que a resposta traz todos os índices do bloco, com texto não-vazio.
  *
  * @param {Array} block - Cues do bloco
@@ -22,13 +38,6 @@ export class MissingIndicesError extends Error {
  * @throws {MissingIndicesError} Quando falta algum índice
  */
 export function assertAllIndices(block, response) {
-  const missing = [];
-  for (const cue of block) {
-    const value = response?.[cue.index];
-    if (typeof value !== 'string' || !value.trim()) missing.push(cue.index);
-  }
-  if (missing.length) {
-    missing.sort((a, b) => a - b);
-    throw new MissingIndicesError(missing);
-  }
+  const missing = findMissingIndices(block, response);
+  if (missing.length) throw new MissingIndicesError(missing);
 }

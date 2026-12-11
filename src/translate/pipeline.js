@@ -8,7 +8,7 @@
 import { toBlocks } from './prompt/blocks.js';
 import { buildSchema, buildSystemPrompt, buildUserPrompt } from './prompt/schema.js';
 import { overTarget } from './prompt/measure.js';
-import { assertAllIndices } from './validate.js';
+import { assertAllIndices, findMissingIndices } from './validate.js';
 
 /** Prompt do segundo passe (encurtamento). */
 const SHORTEN_HINT = 'encurte';
@@ -45,11 +45,34 @@ export async function translateSrt({
   const system = buildSystemPrompt({ sourceLang, targetLang, charsPerSecond });
   const schema = buildSchema();
 
+  /**
+   * Traduz um conjunto de cues com resiliência: se o modelo omitir índices,
+   * tenta de novo só com os faltantes; o que persistir cai para o texto
+   * original (nunca derruba a tradução inteira por um segmento).
+   */
+  async function translateWithRetry(subset, sys) {
+    let response = await chat({ system: sys, user: buildUserPrompt(subset), schema });
+    let missing = findMissingIndices(subset, response);
+    if (missing.length) {
+      const retryCues = subset.filter((cue) => missing.includes(cue.index));
+      onLog?.(`[translate] ${missing.length} índice(s) faltando (${missing.join(', ')}) — tentando de novo`);
+      const retryResponse = await chat({ system: sys, user: buildUserPrompt(retryCues), schema });
+      response = { ...response, ...retryResponse };
+      missing = findMissingIndices(subset, response);
+    }
+    if (missing.length) {
+      onLog?.(`[translate] ${missing.length} índice(s) sem tradução (${missing.join(', ')}) — mantendo o original`);
+      for (const cue of subset) {
+        if (missing.includes(cue.index)) translated[cue.index] = (cue.lines || []).join('\n');
+      }
+    }
+    return response;
+  }
+
   for (let i = 0; i < blocks.length; i++) {
     const block = blocks[i];
     onLog?.(`[translate] Bloco ${i + 1}/${totalBlocks} (${block.length} segmentos)`);
-    const response = await chat({ system, user: buildUserPrompt(block), schema });
-    assertAllIndices(block, response);
+    const response = await translateWithRetry(block, system);
     Object.assign(translated, response);
     onProgress?.({
       stage: 'translating',
@@ -65,8 +88,7 @@ export async function translateSrt({
     onLog?.(`[translate] ${over.length} segmento(s) acima do alvo — encurtando`);
     const subset = cues.filter((cue) => over.includes(cue.index));
     const shortenSystem = `${system} Agora ${SHORTEN_HINT} as legendas abaixo sem perder o sentido.`;
-    const response = await chat({ system: shortenSystem, user: buildUserPrompt(subset), schema });
-    assertAllIndices(subset, response);
+    const response = await translateWithRetry(subset, shortenSystem);
     Object.assign(translated, response);
     onProgress?.({ stage: 'shortening', block: 1, totalBlocks: 1, percent: 100 });
     over = overTarget(cues, translated, charsPerSecond);

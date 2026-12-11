@@ -16,29 +16,17 @@
         </nav>
 
         <div id="tool-panel-transcribe" class="tool-panel">
-          <!-- Status do engine -->
-          <div class="card transcribe-status-card">
-            <div class="transcribe-status-row">
-              <div>
-                <strong data-i18n="transcribe.engine">Engine de transcrição</strong>
-                <p class="hint-line" id="transcribeEngineInfo" data-i18n="transcribe.checking">Verificando...</p>
-              </div>
-              <span id="transcribeEngineBadge" class="job-state" data-state="queued">...</span>
-            </div>
-          </div>
-
-          <!-- Modelos Whisper (catálogo) -->
-          <div class="card transcribe-status-card">
-            <div class="transcribe-status-row">
-              <div>
-                <strong data-i18n="transcribe.models">Modelos Whisper</strong>
-                <p class="hint-line" id="transcribeModelsHint" data-i18n="transcribe.modelsHint">
-                  Baixe um modelo por vez. Modelos maiores transcrevem melhor e demoram mais.
-                </p>
-              </div>
-            </div>
+          <!-- Modelos Whisper (catálogo recolhível) -->
+          <details id="transcribeModelsDetails" class="card transcribe-status-card models-collapsible">
+            <summary class="models-summary-row">
+              <span class="models-summary-title" data-i18n="transcribe.models">Modelos Whisper</span>
+              <span class="models-summary-text" data-field="modelsSummary"></span>
+              <span id="transcribeEngineBadge" class="job-state" data-state="queued" hidden></span>
+              <span class="models-manage" data-i18n="models.manage">Gerenciar</span>
+            </summary>
+            <p class="hint-line" id="transcribeModelsHint" data-i18n="transcribe.modelsHint">Baixe um modelo por vez. Modelos maiores transcrevem melhor e demoram mais.</p>
             <ul id="transcribeModelList" class="transcribe-model-list"></ul>
-          </div>
+          </details>
 
           <!-- Nova transcrição -->
           <div class="card transcribe-new-card">
@@ -63,9 +51,7 @@
                 </div>
               </div>
             </div>
-            <button id="transcribeStartBtn" class="button button-primary" type="button" data-i18n="transcribe.start">
-              🎬 Selecionar vídeo e transcrever
-            </button>
+            <button id="transcribeStartBtn" class="button button-primary" type="button" data-i18n="transcribe.start">🎬 Selecionar vídeo e transcrever</button>
             <p class="hint-line" id="transcribeNewHint" hidden></p>
           </div>
 
@@ -97,15 +83,18 @@
                 <select id="translateModelSelect" class="sort-select"></select>
               </label>
             </div>
-            <button id="translateModelDownloadBtn" class="button button-ghost" type="button" hidden data-i18n="translate.downloadModel">
-              Baixar modelo
-            </button>
-            <button id="translateModelDeleteBtn" class="button button-ghost" type="button" hidden data-i18n="translate.deleteModel">
-              Excluir modelo
-            </button>
-            <button id="translateStartBtn" class="button button-primary" type="button" data-i18n="translate.start">
-              🌐 Selecionar .srt e traduzir
-            </button>
+            <button id="translateModelDownloadBtn" class="button button-ghost" type="button" hidden data-i18n="translate.downloadModel">Baixar modelo</button>
+            <button id="translateModelDeleteBtn" class="button button-ghost" type="button" hidden data-i18n="translate.deleteModel">Excluir modelo</button>
+            <button id="translateStartBtn" class="button button-primary" type="button" data-i18n="translate.start">🌐 Selecionar .srt e traduzir</button>
+            <div id="translateModelProgress" class="model-download-progress" hidden>
+              <div class="model-download-head">
+                <span id="translateModelProgressText">0%</span>
+                <span id="translateModelProgressMeta" class="hint-line"></span>
+              </div>
+              <div class="progress-shell model-download-bar-shell">
+                <div id="translateModelProgressBar" class="progress-bar model-download-bar"></div>
+              </div>
+            </div>
             <p class="hint-line" id="translateNewHint" hidden></p>
           </div>
 
@@ -127,9 +116,7 @@
                 </select>
               </label>
             </div>
-            <button id="convertStartBtn" class="button button-primary" type="button" data-i18n="convert.start">
-              📁 Selecionar vídeo e converter
-            </button>
+            <button id="convertStartBtn" class="button button-primary" type="button" data-i18n="convert.start">📁 Selecionar vídeo e converter</button>
             <button id="convertCancelBtn" class="button button-ghost" type="button" hidden data-i18n="common.cancel">Cancelar</button>
             <p class="hint-line" id="convertHint" hidden></p>
             <p class="hint-line" id="convertPercent"></p>

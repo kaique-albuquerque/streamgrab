@@ -43,9 +43,10 @@ export function createToolsTabs({ doc, storage, onSwitch } = {}) {
     active = name;
     persist(name);
     if (docRef) {
+      // NodeList real não tem .find() — converter para array antes de buscar.
+      const buttons = [...(docRef.querySelectorAll?.('[data-tool-tab]') || [])];
       for (const tab of TOOL_TABS) {
-        const btn = docRef.querySelectorAll?.('[data-tool-tab]')
-          ?.find?.((el) => el.dataset?.toolTab === tab);
+        const btn = buttons.find((el) => el.dataset?.toolTab === tab);
         btn?.classList?.toggle?.('active', tab === name);
         btn?.setAttribute?.('aria-selected', String(tab === name));
         const panel = docRef.getElementById?.(`tool-panel-${tab}`);
@@ -56,8 +57,10 @@ export function createToolsTabs({ doc, storage, onSwitch } = {}) {
     return active;
   }
 
+  let bound = false;
   function bind() {
-    if (!docRef) return;
+    if (!docRef || bound) return;
+    bound = true;
     for (const btn of docRef.querySelectorAll?.('[data-tool-tab]') || []) {
       btn.addEventListener?.('click', () => switchToolTab(btn.dataset.toolTab));
     }

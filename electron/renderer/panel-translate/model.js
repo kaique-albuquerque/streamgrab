@@ -24,6 +24,8 @@ export function createTranslateModelSection({ api, doc }) {
     select.value = models.has(defaultModel) ? defaultModel : [...models.keys()][0] || '';
     bindSelect();
     renderDownloadButton();
+    // Dropdown customizado: ressincroniza rótulo/itens com as novas options.
+    select._customSelectHandle?.sync?.();
   }
 
   /**

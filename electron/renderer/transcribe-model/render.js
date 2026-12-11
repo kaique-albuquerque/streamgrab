@@ -10,12 +10,26 @@ import { t } from '../i18n/index.js';
 export function createRenderer(ctx) {
   const { state, helpers } = ctx;
 
+  /** Resumo de uma linha do card recolhível: modelo em uso + baixados/total. */
+  function renderSummary() {
+    const summaryEl = document.querySelector?.('[data-field="modelsSummary"]');
+    if (!summaryEl) return;
+    const statuses = [...state.models.values()];
+    const installed = statuses.filter((s) => s.installed).length;
+    summaryEl.textContent = t('models.summary', {
+      selected: state.selectedModel || '—',
+      installed,
+      total: statuses.length,
+    });
+  }
+
   function renderList() {
     const listEl = document.getElementById(LIST_ID);
     if (!listEl) return;
     listEl.textContent = '';
     for (const status of state.models.values()) listEl.appendChild(renderItem(state, helpers, status));
     renderSelect();
+    renderSummary();
   }
 
   /** Preenche o <select> de "Nova transcrição" a partir dos modelos conhecidos. */
@@ -32,6 +46,7 @@ export function createRenderer(ctx) {
     }
     select.disabled = state.models.size === 0;
     select.value = state.models.has(state.selectedModel) ? state.selectedModel : state.defaultModel;
+    select._customSelectHandle?.sync?.();
   }
 
   /** Progresso de download broadcast pelo main process (só do modelo ativo). */
@@ -56,6 +71,9 @@ export function createRenderer(ctx) {
     }
 
     if (progressEl) progressEl.hidden = false;
+    // Download em andamento: abre o card recolhível para mostrar o progresso.
+    const details = document.getElementById('transcribeModelsDetails');
+    if (details) details.open = true;
     if (barEl) barEl.style.width = `${pct}%`;
     if (labelEl) labelEl.textContent = `${pct}%`;
     if (stateEl && data.total > 0) {
