@@ -96,37 +96,25 @@ try {
   console.log('[ffmpeg] Etapa 2/4: preparando 7-Zip...');
   fs.mkdirSync(extractDir, { recursive: true });
   console.log('[ffmpeg] Extraindo...');
-  const sevenZip = downloaded.archiveType === '7z' ? ((await ensureSevenZip()) || resolveSevenZip()) : null;
-  if (downloaded.archiveType === '7z' && !sevenZip) {
+  // 7-Zip para os dois formatos: o fallback BtbN (shared) traz ffmpeg.exe
+  // como link simbólico, que o Expand-Archive do PowerShell não resolve.
+  const sevenZip = (await ensureSevenZip()) || resolveSevenZip();
+  if (!sevenZip) {
     throw new Error(
       'Não foi possível preparar o 7-Zip automaticamente. Instale o 7-Zip manualmente e tente novamente.'
     );
   }
-  if (sevenZip) console.log(`[ffmpeg] 7-Zip pronto: ${sevenZip}`);
+  console.log(`[ffmpeg] 7-Zip pronto: ${sevenZip}`);
   console.log(`[ffmpeg] Etapa 2 concluída em ${formatElapsed(Date.now() - sevenZipStartedAt)}`);
 
   const extractStartedAt = Date.now();
   console.log('[ffmpeg] Etapa 3/4: extraindo arquivo...');
-  if (downloaded.archiveType === 'zip') {
-    const r = spawnSync(
-      'powershell.exe',
-      [
-        '-NoProfile',
-        '-NonInteractive',
-        '-Command',
-        `Expand-Archive -LiteralPath '${zipPath}' -DestinationPath '${extractDir}' -Force`,
-      ],
-      { encoding: 'utf8', windowsHide: true, timeout: 180000 }
-    );
-    if (r.status !== 0) throw new Error(`Falha ao extrair ZIP: ${r.stderr || r.stdout || 'erro desconhecido'}`);
-  } else {
-    const r = spawnSync(sevenZip, ['x', '-y', `-o${extractDir}`, zipPath], {
-      encoding: 'utf8',
-      windowsHide: true,
-      timeout: 180000,
-    });
-    if (r.status !== 0) throw new Error(`Falha ao extrair: ${r.stderr || r.stdout || 'erro desconhecido'}`);
-  }
+  const r = spawnSync(sevenZip, ['x', '-y', `-o${extractDir}`, zipPath], {
+    encoding: 'utf8',
+    windowsHide: true,
+    timeout: 180000,
+  });
+  if (r.status !== 0) throw new Error(`Falha ao extrair: ${r.stderr || r.stdout || 'erro desconhecido'}`);
   console.log(`[ffmpeg] Etapa 3 concluída em ${formatElapsed(Date.now() - extractStartedAt)}`);
 
   // Localiza o ffmpeg.exe dentro da estrutura ffmpeg-*-essentials_build/bin/
@@ -169,6 +157,14 @@ function findFile(dir, name) {
       const found = findFile(full, name);
       if (found) return found;
     } else if (entry.name.toLowerCase() === name.toLowerCase()) {
+      // Build "shared" do BtbN: ffmpeg.exe é link simbólico para bin/ffmpeg.exe.
+      // Se o link estiver quebrado, segue o destino relativo manualmente.
+      try {
+        if (fs.lstatSync(full).isSymbolicLink() && !fs.existsSync(full)) {
+          const target = path.resolve(path.dirname(full), fs.readlinkSync(full));
+          if (fs.existsSync(target)) return target;
+        }
+      } catch { /* segue com o caminho encontrado */ }
       return full;
     }
   }
