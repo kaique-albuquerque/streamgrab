@@ -114,6 +114,7 @@ export function createPanelsController({ dom, tabsController }) {
     refreshQueuePanel: () => queuePanel.refreshQueuePanel(),
     refreshHistoryPanel: () => historyPanel.refreshHistoryPanel(),
     refreshTranscribePanel: () => transcribePanel.refreshTranscribePanel(),
+    bindToolsTabs: () => transcribePanel.bindToolsTabs?.(),
     handleQueueEvent: (event, payload) => queuePanel.handleQueueEvent(event, payload),
     handleTranscribeEvent: (channel, data) => transcribePanel.handleTranscribeEvent(channel, data),
     handleConvertEvent: (type, data) => transcribePanel.handleConvertEvent(type, data),

@@ -16,10 +16,12 @@ test('traduz todos os blocos e mantem index/timing originais', async () => {
   assert.equal(out.cues[0].translatedLines.join(' '), 'Ola');
 });
 
-test('indice ausente na resposta gera erro com a lista de faltantes', async () => {
+test('indice ausente na resposta: retry e fallback para o original (sem erro)', async () => {
   const doc = parseSrt('1\n00:00:00,000 --> 00:00:02,000\nHello\n\n2\n00:00:02,000 --> 00:00:04,000\nWorld\n');
   const chat = async () => ({ 1: 'Ola' });
-  await assert.rejects(translateSrt({ cues: doc.cues, doc, chat }), /2/);
+  const { cues } = await translateSrt({ cues: doc.cues, doc, chat });
+  assert.equal(cues[0].translatedLines.join(' '), 'Ola');
+  assert.equal(cues[1].translatedLines.join(' '), 'World');
 });
 
 test('segundo passe so recebe os indices acima do alvo', async () => {

@@ -65,5 +65,7 @@ export function createTranscribePanel() {
     handleTranscribeEvent,
     handleConvertEvent: (type, data) => convertPanel.handleEvent(type, data),
     handleTranslateEvent: (type, data) => translatePanel.handleEvent(type, data),
+    // Liga as sub-guias assim que os templates entram no DOM (bootstrap).
+    bindToolsTabs: () => toolsTabs.bind(),
   };
 }

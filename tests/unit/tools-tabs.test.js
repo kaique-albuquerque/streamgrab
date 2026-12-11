@@ -78,6 +78,23 @@ test('switchToolTab mostra so o painel ativo e marca aria-selected', () => {
   assert.equal(tabs.getActive(), 'translate');
 });
 
+test('funciona com NodeList real (sem .find)', () => {
+  // NodeList do DOM não tem .find() — o switch precisa converter para array.
+  const doc = fakeDoc();
+  for (const [name, el] of Object.entries(doc._tabs)) el.dataset.toolTab = name;
+  const realQuery = doc.querySelectorAll.bind(doc);
+  doc.querySelectorAll = (selector) => {
+    const arr = realQuery(selector);
+    return { 0: arr[0], 1: arr[1], 2: arr[2], length: arr.length, [Symbol.iterator]: function* () { yield* arr; } };
+  };
+  const tabs = createToolsTabs({ doc, storage: { getItem: () => null, setItem() {} } });
+  tabs.bind();
+  tabs.switchToolTab('convert');
+  assert.equal(doc._tabs.convert.classList.contains('active'), true);
+  assert.equal(doc._tabs.transcribe.classList.contains('active'), false);
+  assert.equal(doc._tabs.convert.getAttribute('aria-selected'), 'true');
+});
+
 test('sub-guia ativa persiste e e restaurada', () => {
   const doc = fakeDoc();
   for (const [name, el] of Object.entries(doc._tabs)) el.dataset.toolTab = name;

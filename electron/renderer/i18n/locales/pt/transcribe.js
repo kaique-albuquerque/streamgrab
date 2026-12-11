@@ -74,4 +74,6 @@ export const pt_transcribe = {
   'convert.direction': 'Converter para',
   'convert.toMkv': 'MKV',
   'convert.toMp4': 'MP4',
+  'models.summary': '{selected} em uso • {installed}/{total} baixados',
+  'models.manage': 'Gerenciar',
 };

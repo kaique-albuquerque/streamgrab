@@ -102,4 +102,5 @@ export const pt_extras = {
   'batch.namePlaceholder': 'nome do arquivo (sem extensão)',
   'batch.analyzing': 'analisando...',
   'batch.errorFallback': 'erro',
+  'translate.modelProgressMeta': '{downloaded} de {total} • {speed} • faltam ~{eta}',
 };
