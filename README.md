@@ -2,6 +2,8 @@
 
 # StreamGrab
 
+[![CI](https://github.com/kaique-albuquerque/streamgrab/actions/workflows/ci.yml/badge.svg)](https://github.com/kaique-albuquerque/streamgrab/actions/workflows/ci.yml)
+
 **Download videos from HLS, DASH, YouTube, and other supported sources.**
 
 </div>
