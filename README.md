@@ -123,6 +123,7 @@ See [docs/cli.md](docs/cli.md) for installing curl-impersonate and all command-l
 | Docker usage | [docs/docker.md](docs/docker.md) |
 | Whisper transcription and subtitle translation | [docs/transcription.md](docs/transcription.md) |
 | Troubleshooting, errors, and limitations | [docs/troubleshooting.md](docs/troubleshooting.md) |
+| Release history | [CHANGELOG.md](CHANGELOG.md) |
 
 ### Electron desktop app
 

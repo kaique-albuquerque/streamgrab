@@ -134,7 +134,7 @@ Regras:
 1. Baseie o PR em `main` e descreva o problema/feature e a abordagem.
 2. Faça commits pequenos e logicamente separáveis (uma mudança por commit).
 3. Rode `npm test` e `npm run lint` antes de abrir — inclua os resultados no PR.
-4. Se alterar comportamento, atualize `CHANGELOG.md` e a documentação afetada.
+4. Se alterar comportamento, atualize `CHANGELOG.md` e a documentação afetada. Mudanças visíveis ao usuário devem ser registradas na seção `Unreleased` do `CHANGELOG.md`.
 5. Não altere o escopo silenciosamente — mudanças maiores merecem um issue/ADRs primeiro.
 
 O CI (GitHub Actions) roda install + lint + unit tests + integration em PRs;
