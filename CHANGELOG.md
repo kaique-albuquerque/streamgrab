@@ -56,12 +56,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Progress: download bar and percentage for HLS/DASH and queue
-
-## [1.3.7] - 2026-11-13
-
-### Fixed
-
 - FFmpeg: bundle portable macOS binaries
 - yt-dlp: use the best variant when the batch does not choose a quality
 
@@ -120,10 +114,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Transcription: video transcription via whisper.cpp
 
 ## [1.2.1] - 2026-09-11
-
-### Added
-
-- macOS support
 
 ### Fixed
 
