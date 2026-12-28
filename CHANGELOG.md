@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - FFmpeg: use gyan.dev build essentials on Windows
 
-## [1.3.9] - 2026-11-30
+## [1.3.9] - 2026-11-27
 
 ### Added
 
@@ -71,7 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Whisper: compile whisper-cli in Release on CI (Ninja)
 
-## [1.3.5] - 2026-11-10
+## [1.3.5] - 2026-11-09
 
 ### Added
 
@@ -100,7 +100,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Transcribe: update card without needing to click Refresh
 
-## [1.3.2] - 2026-10-27
+## [1.3.2] - 2026-10-26
 
 ### Added
 
