@@ -36,24 +36,6 @@ StreamGrab is a local tool for downloading and processing media you already have
 - **Electron desktop app** with queue, history, and settings
 - **CLI** for scripting and automation
 
-### Project structure
-
-```
-streamgrab/
-  package.json
-  config.example.json
-  README.md
-  bin/
-    streamgrab.mjs       # CLI entry point (`streamgrab` on PATH via npm)
-  tools/                # curl-impersonate (v2.x) — used by --curl-impersonate mode
-  vendor/ffmpeg/        # local FFmpeg (downloaded automatically by npm install)
-  electron/             # graphical interface (queue, history, settings)
-  scripts/              # installers and maintenance scripts
-  tests/                # unit, integration, E2E and performance tests
-  src/                  # core library, CLI, providers, transports
-```
-
-
 ## Requirements
 
 - **Node.js 20+** — [nodejs.org](https://nodejs.org)
@@ -65,14 +47,28 @@ streamgrab/
 - **whisper.cpp** — built on first use via `npm run whisper:install` (requires CMake and a C++ compiler). Optional during `npm install`.
 - **llama.cpp** — downloaded on first use via `npm run llama:install`. Optional during `npm install`.
 
-## Quick install
+## Install
+
+Two ways to get StreamGrab:
+
+### Option 1 — CLI via npm (quickest)
 
 ```powershell
+npm install --global streamgrab
+streamgrab --help
+```
+
+This installs the `streamgrab` CLI on your PATH. The npm package may be behind the repository version; if you need the latest changes, use Option 2.
+
+### Option 2 — Clone the repository (desktop app and development)
+
+```powershell
+git clone https://github.com/kaique-albuquerque/streamgrab.git
 cd streamgrab
 npm install
 ```
 
-> `npm install` runs a `postinstall` script that downloads FFmpeg into `vendor/ffmpeg/` (Windows and macOS). To install/update manually: `npm run ffmpeg:install`.
+This gives you the Electron desktop app (`npm run electron:dev`) and the full source for development. `npm install` runs a `postinstall` script that downloads FFmpeg into `vendor/ffmpeg/` (Windows and macOS). To install/update FFmpeg manually: `npm run ffmpeg:install`.
 
 ## Basic usage
 
@@ -108,6 +104,16 @@ npm run download:youtube
 ```
 
 Paste a YouTube URL such as `https://www.youtube.com/watch?v=...` or `https://youtu.be/...`. StreamGrab lists available qualities and downloads the selected resolution. For 4K videos, it downloads video and audio separately when needed and merges them with FFmpeg without re-encoding.
+
+### curl-impersonate (CDNs that reject non-browser TLS clients)
+
+```powershell
+npm run download:curl
+# or
+node src/index.js --curl-impersonate
+```
+
+See [docs/cli.md](docs/cli.md) for installing curl-impersonate and all command-line arguments.
 
 ## Documentation
 

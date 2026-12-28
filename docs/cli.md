@@ -4,7 +4,21 @@ All commands available in the StreamGrab command-line interface.
 
 ## Installation
 
+Two ways to get StreamGrab:
+
+### Option 1 — CLI via npm (quickest)
+
 ```powershell
+npm install --global streamgrab
+streamgrab --help
+```
+
+This installs the `streamgrab` CLI on your PATH. The npm package may be behind the repository version; if you need the latest changes, clone the repository instead.
+
+### Option 2 — Clone the repository (desktop app and development)
+
+```powershell
+git clone https://github.com/kaique-albuquerque/streamgrab.git
 cd streamgrab
 npm install
 ```
@@ -121,7 +135,9 @@ StreamGrab can download private or restricted videos only when you already have 
 
 If the content requires login and no cookies are provided, the program stops with instructions. DRM-protected content such as Widevine/PlayReady is not supported.
 
-## curl-impersonate mode
+> Cookies are used only for content you already have access to. They stay on your machine and should never be shared.
+
+## curl-impersonate mode (CDNs that reject non-browser TLS clients)
 
 For CDNs with TLS fingerprinting (e.g. MediastreamCDN), curl-impersonate mode mimics the TLS profile of a real browser:
 
